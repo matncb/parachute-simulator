@@ -12,6 +12,7 @@ from simulator.physics import (
     analyze_stability,
     cd_benchmark_rmse,
     estimate_cd_sprint1,
+    opening_load_benchmark_rmse,
     simulate_opening_load,
     simulate_trajectory,
 )
@@ -38,11 +39,12 @@ def main() -> None:
         "optimize",
         "pareto",
         "cd-benchmark",
+        "load-benchmark",
         "mesh-generate",
         "cfd-fsi-export",
     ]:
         command_parser = subparsers.add_parser(cmd)
-        if cmd not in {"cd-benchmark", "mesh-generate", "cfd-fsi-export"}:
+        if cmd not in {"cd-benchmark", "load-benchmark", "mesh-generate", "cfd-fsi-export"}:
             command_parser.add_argument("--scenario", required=True)
             command_parser.add_argument(
                 "--cd-model",
@@ -74,6 +76,14 @@ def main() -> None:
             "rmse_l2": cd_benchmark_rmse("l2"),
         }
         print(_to_json(benchmark_payload))
+        return
+
+    if args.command == "load-benchmark":
+        load_benchmark_payload = {
+            "rmse_uncalibrated": opening_load_benchmark_rmse(calibrated=False),
+            "rmse_calibrated": opening_load_benchmark_rmse(calibrated=True),
+        }
+        print(_to_json(load_benchmark_payload))
         return
 
     if args.command == "mesh-generate":

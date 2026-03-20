@@ -27,6 +27,16 @@ BASE_CD_BY_CANOPY: dict[str, float] = {
 }
 
 
+def _opening_benchmark_file_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "opening_load_benchmark.json"
+
+
+def load_opening_load_benchmark_cases() -> list[dict[str, float]]:
+    file_path = _opening_benchmark_file_path()
+    raw = json.loads(file_path.read_text(encoding="utf-8"))
+    return list(raw)
+
+
 def _benchmark_file_path() -> Path:
     return Path(__file__).resolve().parents[2] / "data" / "cd_benchmark.json"
 
@@ -140,6 +150,87 @@ def canopy_projected_area_m2(diameter_m: float, vent_ratio: float) -> float:
     return max(1e-9, gross - vent_area)
 
 
+def _inflation_factor_base(reefing_ratio: float) -> float:
+    return 1.65 + 0.35 * (1.0 - reefing_ratio)
+
+
+def _opening_calibration_scale(reefing_ratio: float) -> float:
+    cases = load_opening_load_benchmark_cases()
+
+    near_cases = [
+        case
+        for case in cases
+        if abs(float(case["reefing_ratio"]) - reefing_ratio) <= 0.15
+    ]
+    selected = near_cases if near_cases else cases
+
+    ratios: list[float] = []
+    for case in selected:
+        case_reefing = float(case["reefing_ratio"])
+        observed = float(case["observed_peak_total_load_n"])
+        predicted_proxy = 0.5 * float(case["deploy_velocity_m_s"]) ** 2
+        predicted_proxy *= _inflation_factor_base(case_reefing)
+        ratios.append(observed / max(1e-9, predicted_proxy))
+
+    if not ratios:
+        return 1.0
+
+    mean_ratio = sum(ratios) / len(ratios)
+    baseline_ratio = 2.15
+    return mean_ratio / baseline_ratio
+
+
+def opening_load_benchmark_rmse(calibrated: bool) -> float:
+    cases = load_opening_load_benchmark_cases()
+    sq_error_sum = 0.0
+
+    scenario = SimulationScenario.model_validate(
+        {
+            "rocket": {"dry_mass_kg": 14.0, "wet_mass_kg": 18.0, "reference_area_m2": 0.045},
+            "parachute": {
+                "canopy_type": "hemispherical",
+                "diameter_m": 1.9,
+                "vent_ratio": 0.08,
+                "porosity": 0.05,
+                "line_count": 16,
+            },
+            "environment": {
+                "altitude_m": 450.0,
+                "air_density_kg_m3": 1.17,
+                "wind_speed_m_s": 4.0,
+                "wind_gust_std_m_s": 1.2,
+                "monte_carlo_samples": 64,
+                "temperature_k": 286.0,
+            },
+            "deployment": {
+                "deploy_velocity_m_s": 28.0,
+                "inflation_time_s": 1.25,
+                "reefing_ratio": 0.2,
+            },
+            "line_material": {
+                "line_stiffness_n_per_m": 18000.0,
+                "line_damping_n_s_per_m": 180.0,
+                "line_allowable_load_n": 1800.0,
+                "load_distribution_skew": 0.25,
+            },
+            "optimization": {"seed": 42, "population_size": 24, "generations": 8},
+        }
+    )
+
+    cd = estimate_cd_sprint1(scenario, model_preference="l2")
+
+    for case in cases:
+        trial = scenario.model_copy(deep=True)
+        trial.deployment.reefing_ratio = float(case["reefing_ratio"])
+        trial.deployment.deploy_velocity_m_s = float(case["deploy_velocity_m_s"])
+
+        report = simulate_opening_load(trial, cd, calibrated=calibrated)
+        observed = float(case["observed_peak_total_load_n"])
+        sq_error_sum += (report.peak_total_load_n - observed) ** 2
+
+    return math.sqrt(sq_error_sum / max(1, len(cases)))
+
+
 def estimate_cd(scenario: SimulationScenario) -> CdReport:
     density = (
         scenario.environment.air_density_kg_m3
@@ -227,7 +318,11 @@ def estimate_cd_sprint1(
     )
 
 
-def simulate_opening_load(scenario: SimulationScenario, cd: CdReport) -> LoadReport:
+def simulate_opening_load(
+    scenario: SimulationScenario,
+    cd: CdReport,
+    calibrated: bool = True,
+) -> LoadReport:
     density = (
         scenario.environment.air_density_kg_m3
         or compute_density_isa(scenario.environment.altitude_m)
@@ -247,7 +342,9 @@ def simulate_opening_load(scenario: SimulationScenario, cd: CdReport) -> LoadRep
         + line_damping * velocity
     ) * (1.0 + 0.3 * scenario.deployment.reefing_ratio)
 
-    inflation_factor = 1.65 + 0.35 * (1.0 - scenario.deployment.reefing_ratio)
+    inflation_factor = _inflation_factor_base(scenario.deployment.reefing_ratio)
+    if calibrated:
+        inflation_factor *= _opening_calibration_scale(scenario.deployment.reefing_ratio)
     inflation_peak = dynamic_pressure * area * cd.cd * inflation_factor
     inflation_peak *= 1.0 + 0.25 * scenario.parachute.porosity
 
@@ -282,6 +379,14 @@ def simulate_opening_load(scenario: SimulationScenario, cd: CdReport) -> LoadRep
         0.42 * peak_total,
     ]
 
+    opening_impulse = 0.0
+    for idx in range(1, len(time_history)):
+        dt = time_history[idx] - time_history[idx - 1]
+        opening_impulse += 0.5 * dt * (load_history[idx] + load_history[idx - 1])
+
+    baseline_force = scenario.rocket.wet_mass_kg * 9.80665
+    opening_shock_index = peak_total / max(1e-9, baseline_force)
+
     structural_margin = allowable_line / max(1e-9, critical_line)
 
     warnings: list[str] = []
@@ -300,6 +405,8 @@ def simulate_opening_load(scenario: SimulationScenario, cd: CdReport) -> LoadRep
         snatch_load_n=snatch_load,
         inflation_peak_load_n=inflation_peak,
         peak_total_load_n=peak_total,
+        opening_impulse_n_s=opening_impulse,
+        opening_shock_index=opening_shock_index,
         peak_line_load_n=peak_line_avg,
         critical_line_load_n=critical_line,
         line_loads_n=line_loads,

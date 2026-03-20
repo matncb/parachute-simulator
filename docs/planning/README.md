@@ -16,6 +16,7 @@
 - [06-optimization-strategy.md](06-optimization-strategy.md)
 - [07-vnv-and-error-budget.md](07-vnv-and-error-budget.md)
 - [VNV_MATRIX_TEMPLATE.md](VNV_MATRIX_TEMPLATE.md)
+- [FUTURE_SPRINTS.md](FUTURE_SPRINTS.md)
 
 ---
 
@@ -28,6 +29,7 @@
 - [SPRINT_6_SUMMARY.md](SPRINT_6_SUMMARY.md) - L2 Cd calibration and CFD/FSI exchange export
 - [SPRINT_7_SUMMARY.md](SPRINT_7_SUMMARY.md) - governance hardening (CI/Sonar/MCP/planning visibility)
 - [SPRINT_8_SUMMARY.md](SPRINT_8_SUMMARY.md) - mandatory Sonar quality gate and docker approval flow
+- [SPRINT_9_SUMMARY.md](SPRINT_9_SUMMARY.md) - opening-load benchmark calibration and transient shock metrics
 
 ---
 
@@ -42,3 +44,4 @@
 - Sprint 6: completed
 - Sprint 7: completed
 - Sprint 8: completed
+- Sprint 9: in progress

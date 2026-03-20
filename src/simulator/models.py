@@ -72,6 +72,8 @@ class LoadReport(BaseModel):
     snatch_load_n: float
     inflation_peak_load_n: float
     peak_total_load_n: float
+    opening_impulse_n_s: float
+    opening_shock_index: float
     peak_line_load_n: float
     critical_line_load_n: float
     line_loads_n: list[float]

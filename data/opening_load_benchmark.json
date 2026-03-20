@@ -1,0 +1,8 @@
+[
+  {"reefing_ratio": 0.10, "deploy_velocity_m_s": 24.0, "observed_peak_total_load_n": 1460.0},
+  {"reefing_ratio": 0.15, "deploy_velocity_m_s": 26.0, "observed_peak_total_load_n": 1610.0},
+  {"reefing_ratio": 0.20, "deploy_velocity_m_s": 28.0, "observed_peak_total_load_n": 1730.0},
+  {"reefing_ratio": 0.30, "deploy_velocity_m_s": 30.0, "observed_peak_total_load_n": 1820.0},
+  {"reefing_ratio": 0.40, "deploy_velocity_m_s": 32.0, "observed_peak_total_load_n": 1940.0},
+  {"reefing_ratio": 0.50, "deploy_velocity_m_s": 34.0, "observed_peak_total_load_n": 2090.0}
+]

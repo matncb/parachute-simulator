@@ -1,0 +1,21 @@
+rocket:
+  dry_mass_kg: 12.0
+  wet_mass_kg: 14.0
+  reference_area_m2: 0.03
+parachute:
+  canopy_type: hemispherical
+  diameter_m: 1.6
+  vent_ratio: 0.12
+  porosity: 0.08
+  line_count: 12
+environment:
+  altitude_m: 800.0
+  air_density_kg_m3: null
+  wind_speed_m_s: 4.0
+  temperature_k: 284.0
+deployment:
+  deploy_velocity_m_s: 28.0
+optimization:
+  seed: 42
+  population_size: 20
+  generations: 6

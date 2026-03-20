@@ -121,6 +121,25 @@ class OptimizationReport(BaseModel):
     feasible_candidates: list[CandidateReport]
 
 
+class MeshQualityReport(BaseModel):
+    min_triangle_angle_deg: float
+    max_aspect_ratio: float
+    boundary_edges: int
+    non_manifold_edges: int
+    cfd_ready: bool
+    warnings: list[str]
+
+
+class MeshGenerationReport(BaseModel):
+    canopy_type: CanopyType
+    radial_segments: int
+    circumferential_segments: int
+    vertex_count: int
+    face_count: int
+    obj_path: str
+    quality: MeshQualityReport
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

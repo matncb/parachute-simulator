@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 from typing import Any
 
+from simulator.mesh import generate_mesh_report
 from simulator.optimization import run_optimization
 from simulator.physics import (
     analyze_stability,
@@ -34,15 +36,21 @@ def main() -> None:
         "stability",
         "optimize",
         "cd-benchmark",
+        "mesh-generate",
     ]:
         command_parser = subparsers.add_parser(cmd)
-        if cmd != "cd-benchmark":
+        if cmd not in {"cd-benchmark", "mesh-generate"}:
             command_parser.add_argument("--scenario", required=True)
             command_parser.add_argument(
                 "--cd-model",
                 choices=["auto", "l0", "l1"],
                 default="auto",
             )
+        if cmd == "mesh-generate":
+            command_parser.add_argument("--scenario", required=True)
+            command_parser.add_argument("--output", required=True)
+            command_parser.add_argument("--radial-segments", type=int, default=24)
+            command_parser.add_argument("--circum-segments", type=int, default=48)
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -51,6 +59,17 @@ def main() -> None:
             "rmse_l1": cd_benchmark_rmse("l1"),
         }
         print(_to_json(payload))
+        return
+
+    if args.command == "mesh-generate":
+        scenario = load_scenario(args.scenario)
+        report = generate_mesh_report(
+            parachute=scenario.parachute,
+            output_obj_path=str(Path(args.output)),
+            radial_segments=args.radial_segments,
+            circumferential_segments=args.circum_segments,
+        )
+        print(_to_json(report))
         return
 
     scenario = load_scenario(args.scenario)

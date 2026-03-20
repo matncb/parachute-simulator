@@ -21,14 +21,19 @@ def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
         loads = simulate_opening_load(trial, cd)
         traj = simulate_trajectory(trial, cd)
 
-        feasible = loads.peak_line_load_n < 5000 and traj.terminal_velocity_m_s < 12.0
+        feasible = (
+            loads.critical_line_load_n <= scenario.line_material.line_allowable_load_n
+            and loads.structural_margin_ratio >= 1.1
+            and traj.touchdown_velocity_p95_m_s <= 13.0
+        )
         if not feasible:
             continue
 
         objective = (
-            0.55 * loads.peak_line_load_n
-            + 300.0 * traj.terminal_velocity_m_s
-            + 0.8 * traj.drift_distance_m
+            0.40 * loads.critical_line_load_n
+            + 280.0 * traj.touchdown_velocity_p95_m_s
+            + 1.2 * traj.drift_distance_p90_m
+            + 120.0 / max(1e-6, loads.structural_margin_ratio)
         )
         candidates.append(
             CandidateReport(

@@ -76,3 +76,25 @@ Maintain versioned benchmark set with:
 - tolerance rationale
 
 No tolerance may be changed without documented justification.
+
+---
+
+## 8. Native Kernel Equivalence (Python vs C++)
+
+When a physics module has Python reference + C++ kernel:
+
+1. run pairwise equivalence tests over benchmark envelope,
+2. enforce relative error budget <= 1.0% for primary outputs,
+3. enforce trend-equivalence for monotonic sweeps,
+4. block release if any equivalence criterion fails.
+
+---
+
+## 9. Scientific Library Accuracy Qualification
+
+Every newly introduced numerical library must be qualified before production use:
+
+1. document algorithmic assumptions and stability limits,
+2. compare against analytical cases or trusted references,
+3. define acceptable error window and rationale,
+4. freeze version after qualification and requalify on version bump.

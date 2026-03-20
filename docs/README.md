@@ -56,6 +56,7 @@
 - [standards/SONARQUBE_SETUP.md](standards/SONARQUBE_SETUP.md)
 - [standards/LLM_AGENTS_GUIDE.md](standards/LLM_AGENTS_GUIDE.md)
 - [standards/MCP_SETUP.md](standards/MCP_SETUP.md)
+- [standards/LIBRARY_VERIFICATION_PROTOCOL.md](standards/LIBRARY_VERIFICATION_PROTOCOL.md)
 
 ---
 

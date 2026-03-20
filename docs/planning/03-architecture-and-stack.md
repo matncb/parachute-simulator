@@ -41,8 +41,8 @@ Validation + Uncertainty Reporter
 
 ### Final Recommendation
 
-- **Primary**: Python
-- **Secondary performance layer**: C++ (optional, profile-driven)
+- **Primary orchestration layer**: Python
+- **Native kernel layer for critical physics**: C++ (mandatory when thresholds are exceeded)
 - **CFD/FSI external ecosystem**: OpenFOAM or SU2 via adapters
 
 ### Why Not Fortran-First
@@ -52,6 +52,18 @@ Fortran remains strong in HPC numerics, but for this project Python + optional C
 ### When Fortran Is Allowed
 
 Only for specific kernels where benchmark evidence shows clear advantage and maintainability remains acceptable via wrappers and tests.
+
+### Python vs C++ Policy (Non-negotiable)
+
+Python is not the final authority for numerical throughput or long-horizon campaign execution.
+
+Native C++ kernels become mandatory for modules that satisfy any condition below:
+
+1. runtime contribution > 35% in representative mission profile,
+2. numerical stiffness requiring tighter deterministic control,
+3. Monte Carlo campaign scale where Python-only runtime violates budget.
+
+Every C++ kernel must expose a Python interface and pass numerical equivalence tests against the validated reference model.
 
 ---
 
@@ -128,3 +140,10 @@ All reports include model level, assumptions, warnings, and uncertainty estimate
 2. profile real workloads
 3. optimize only proven bottlenecks
 4. preserve reference tests and numerical equivalence envelopes
+
+### 8.1 Native Kernel Acceptance Criteria
+
+- max relative error between Python reference and C++ kernel <= 1.0% on validation envelope,
+- conservation/monotonicity checks unchanged,
+- runtime speedup >= 3x on representative benchmark,
+- deterministic repeatability demonstrated with fixed seeds.

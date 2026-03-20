@@ -32,6 +32,7 @@
 - [SPRINT_9_SUMMARY.md](SPRINT_9_SUMMARY.md) - opening-load benchmark calibration and transient shock metrics
 - [SPRINT_10_SUMMARY.md](SPRINT_10_SUMMARY.md) - attitude dynamics hooks and 6DoF preparation
 - [SPRINT_11_SUMMARY.md](SPRINT_11_SUMMARY.md) - line material sensitivity and fatigue reliability metrics
+- [SPRINT_12_SUMMARY.md](SPRINT_12_SUMMARY.md) - accuracy hardening, native-kernel policy, and library verification protocol
 
 ---
 
@@ -49,3 +50,4 @@
 - Sprint 9: completed
 - Sprint 10: completed
 - Sprint 11: completed
+- Sprint 12: completed

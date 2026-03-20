@@ -8,9 +8,22 @@
 - Import CFD/FSI result snapshots to recalibrate L2/L3 reduced models.
 - Add consistency checks between surrogate outputs and high-fidelity references.
 - Add calibration report with traceable error budget deltas.
+- Add native C++ kernel candidate list and benchmark harness for hot paths.
 
 ## Sprint 13 — Mission Monte Carlo Campaigns
 
 - Batch simulation runner for mission envelopes.
 - Aggregate touchdown and load risk metrics across campaign seeds.
 - Export decision-ready risk summary artifacts.
+
+## Sprint 14 — Native Kernel Rollout (C++)
+
+- Implement C++ kernels for identified hotspots (`opening_load`, campaign propagation loop).
+- Add Python/C++ equivalence tests with release-blocking 1% relative error budget.
+- Enforce runtime speedup threshold on representative workloads.
+
+## Sprint 15 — High-Fidelity Validation Expansion
+
+- Expand validation corpus with additional wind-tunnel/CFD-derived references.
+- Tighten uncertainty budgets for P0 outputs (`Cd`, line reliability).
+- Add periodic requalification workflow for scientific libraries.

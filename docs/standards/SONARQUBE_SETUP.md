@@ -1,20 +1,60 @@
-# SonarQube & Quality Gate Profile
+# SonarQube Setup - Parachute Recovery Simulator
 
-## 1. Requirement
-SonarQube validation is mandatory. For the LASC Rocket Simulator, we cannot afford mathematical bugs.
+**Version**: 1.0
+**Status**: mandatory quality gate
 
-## 2. Thresholds
-*   **Coverage**: Minimum 90% (new code). Focus on mathematical modules must be 100%.
-*   **Vulnerabilities/Bugs**: 0 Critical, 0 Blocker.
-*   **Cognitive Complexity**: Physics code can be inherently complex. Exclude pure ODE derivation blocks from strict cognitive complexity rules, but enforce heavy documentation.
+---
 
-## 3. CI/CD Integration
-Configured via GitHub Actions parsing `sonar-project.properties`.
+## 1. Mandatory Quality Gate
+
+No merge to protected branches unless quality gate passes.
+
+Recommended minimum gate:
+
+- coverage on new code >= 80%
+- critical/blocker bugs = 0
+- critical/blocker vulnerabilities = 0
+- code smells critical/blocker = 0
+- duplication on new code < 3%
+
+---
+
+## 2. Setup Options
+
+1. SonarCloud (fast bootstrap)
+2. self-hosted SonarQube (data control)
+
+---
+
+## 3. Required Steps
+
+1. create project key
+2. add `SONAR_TOKEN` to CI secrets
+3. configure scanner file (`sonar-project.properties`)
+4. run tests with coverage before scan
+5. enforce PR quality gate check
+
+---
+
+## 4. Scanner Baseline
+
 ```properties
-sonar.projectKey=lasc_parachute_simulator
-sonar.organization=your_org
 sonar.sources=src
 sonar.tests=tests
 sonar.python.coverage.reportPaths=coverage.xml
-sonar.cfamily.build-wrapper-output=build_wrapper_output_directory
+sonar.qualitygate.wait=true
 ```
+
+Adapt paths to final repository structure.
+
+---
+
+## 5. Physics-Specific Rule Extension
+
+Add custom review checklist for:
+
+- undocumented constants
+- missing units in public APIs
+- missing uncertainty reporting in primary outputs
+
+These can be enforced via lints/tests and surfaced in CI even if Sonar rule coverage is limited.

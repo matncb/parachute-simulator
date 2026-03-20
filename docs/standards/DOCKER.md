@@ -1,33 +1,68 @@
-# Docker Setup & Protocol
+# Docker Guide - Parachute Recovery Simulator
 
-## 1. Requirement
-All simulator code runs strictly inside Docker. This ensures binary compatibility with C++ solvers across host OS distributions.
+**Version**: 1.0
+**Status**: mandatory for all development
 
-## 2. Dockerfile Layout
+---
 
-```dockerfile
-FROM ubuntu:22.04
-ENV DEBIAN_FRONTEND=noninteractive
+## 1. Why Docker Is Mandatory
 
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    cmake \
-    python3 \
-    python3-pip \
-    git \
- && rm -rf /var/lib/apt/lists/*
+- reproducible scientific runs
+- stable dependency versions
+- consistent CI/local parity
+- easier LLM automation
 
-WORKDIR /app
-COPY requirements.txt .
-RUN pip3 install -r requirements.txt
+---
 
-COPY . .
-# We build physical models via CMake
-RUN mkdir build && cd build && cmake .. && make -j4
+## 2. Minimum Stack
 
-CMD ["python3", "main.py"]
+- `sim-core`: Python runtime and CLI
+- `quality`: lint/test tools
+- optional `cfd` profile for OpenFOAM/SU2 adapters
+
+---
+
+## 3. Quick Start
+
+```bash
+# Build image(s)
+docker compose build
+
+# Run test suite
+docker compose run --rm sim-core pytest
+
+# Run sample scenario
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml
 ```
 
-## 3. Usage
-Developers and automated agents will launch testing environments by calling:
-`docker-compose up --build`
+---
+
+## 4. Suggested docker-compose Services
+
+1. `sim-core`: main environment
+2. `sonarqube`: local quality gate server (optional local)
+3. `sonar-db`: postgres backing sonar
+4. `docs`: optional docs build/check service
+
+---
+
+## 5. Reproducibility Rules
+
+- pin image tags and Python dependency versions
+- do not rely on host-installed tools for official results
+- scenario outputs must store image hash and dependency lock hash
+
+---
+
+## 6. Troubleshooting
+
+### Non-reproducible Results
+
+- verify seeds
+- verify pinned dependencies
+- verify same Docker image digest
+
+### Performance Issues
+
+- profile first
+- use optional performance profile with native extensions only after correctness baseline

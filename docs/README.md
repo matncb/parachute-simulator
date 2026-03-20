@@ -1,0 +1,55 @@
+# Documentation - Parachute Recovery Simulator
+
+**Version**: 1.0
+**Date**: March 20, 2026
+**Status**: Planning complete for implementation kickoff
+
+---
+
+## Index
+
+### High-Level
+
+- [../MAIN.md](../MAIN.md) - Master technical reference
+- [../DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md) - Execution workflow
+- [EXECUTIVE_OVERVIEW.md](EXECUTIVE_OVERVIEW.md) - Product and engineering overview
+- [planning/EXECUTIVE_SUMMARY.md](planning/EXECUTIVE_SUMMARY.md) - Executive planning summary
+
+### Planning
+
+- [planning/01-literature-review.md](planning/01-literature-review.md)
+- [planning/02-prd.md](planning/02-prd.md)
+- [planning/03-architecture-and-stack.md](planning/03-architecture-and-stack.md)
+- [planning/04-physics-modeling-strategy.md](planning/04-physics-modeling-strategy.md)
+- [planning/05-mesh-and-geometry-strategy.md](planning/05-mesh-and-geometry-strategy.md)
+- [planning/06-optimization-strategy.md](planning/06-optimization-strategy.md)
+- [planning/07-vnv-and-error-budget.md](planning/07-vnv-and-error-budget.md)
+
+### Physics and Mathematics
+
+- [physics/README.md](physics/README.md)
+- [physics/01-governing-equations.md](physics/01-governing-equations.md)
+- [physics/02-atmosphere-and-wind-models.md](physics/02-atmosphere-and-wind-models.md)
+- [physics/03-parachute-aerodynamics.md](physics/03-parachute-aerodynamics.md)
+- [physics/04-fluid-structure-and-lines.md](physics/04-fluid-structure-and-lines.md)
+- [physics/05-trajectory-and-numerics.md](physics/05-trajectory-and-numerics.md)
+- [physics/06-uncertainty-and-error-estimation.md](physics/06-uncertainty-and-error-estimation.md)
+
+### Standards
+
+- [standards/CODING_STANDARDS.md](standards/CODING_STANDARDS.md)
+- [standards/DOCKER.md](standards/DOCKER.md)
+- [standards/TESTING_PROTOCOL.md](standards/TESTING_PROTOCOL.md)
+- [standards/E2E_TESTING_GUIDE.md](standards/E2E_TESTING_GUIDE.md)
+- [standards/SONARQUBE_SETUP.md](standards/SONARQUBE_SETUP.md)
+- [standards/LLM_AGENTS_GUIDE.md](standards/LLM_AGENTS_GUIDE.md)
+
+---
+
+## Documentation Policy
+
+- Planning files define scope, architecture, and lifecycle.
+- Physics files define equations, assumptions, and validity ranges.
+- Standards files define coding, testing, CI/CD, and reproducibility requirements.
+
+No implementation is accepted without corresponding updates in all applicable tracks.

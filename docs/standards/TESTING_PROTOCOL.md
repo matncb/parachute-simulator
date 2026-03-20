@@ -1,22 +1,78 @@
-# Testing Protocol for Physical Accuracy
+# Testing Protocol - Parachute Recovery Simulator
 
-## 1. Zero Tolerance for Physical Inconsistencies
+**Version**: 1.0
+**Status**: mandatory and release-blocking
 
-Due to the nature of simulation predicting failure models of rocket recovery, **every unit test must assert conservation of energy and momentum**.
+---
 
-## 2. Testing Levels
+## 1. Critical Rule
 
-1.  **Analytical Verification (Unit Tests)**: 
-    *   Compare numerical output of Python/C++ code against exact analytical solutions for simplified cases (e.g., constant gravity, zero air resistance).
-2.  **Empirical Validation (Integration Tests)**:
-    *   Using *Knacke's Parachute Recovery Systems Design Manual* standard dataset. Run $C_d$ calculator against empirical values. Allowable error margin strictly defined (e.g., $\le 5\%$).
-3.  **End-to-End Simulation Tests**:
-    *   Compute full trajectory with extreme parameters (density variations, extreme temperature) expecting the code to raise physical exceptions rather than producing NaN outputs.
+If any required test fails, the pipeline is considered failed.
+After fixing, rerun the full mandatory suite.
 
-## 3. Persistent Test Protocol
-If a single physical test fails, the CI/CD pipeline triggers an automatic lockdown. No commits may progress until the underlying math is validated. Re-run *all* tests upon failure.
+---
 
-## 4. Automation Tools
-*   `pytest` for Python logic.
-*   `GoogleTest` for C++ physics core.
-*   SonarQube integration verifying branch coverage > 95%.
+## 2. Test Layers
+
+1. Unit tests (math functions, parsers, contracts)
+2. Integration tests (module coupling)
+3. Regression tests (historical bugs + reference scenarios)
+4. Physics sanity tests (limits, monotonic trends, dimension checks)
+5. Validation tests (benchmark cases)
+6. CLI acceptance tests
+7. Performance budget checks (runtime bounds for key scenarios)
+
+---
+
+## 3. Priority Validation Requirements
+
+### For `Cd` module
+
+- benchmark error must meet predefined tolerance
+- report confidence class and uncertainty interval
+- must fail/warn on out-of-domain usage
+
+### For line-load module
+
+- trend checks for deployment speed/mass variations
+- peak load consistency checks under controlled sweeps
+
+---
+
+## 4. Anti-False-Confidence Checks
+
+- block outputs that omit uncertainty metadata for P0 metrics
+- block outputs with invalid units or missing reference area declaration
+- block outputs from unconverged numerical runs
+
+---
+
+## 5. Persistent Protocol
+
+On any failure:
+
+1. root-cause analysis
+2. fix and add regression test if applicable
+3. rerun full mandatory suite
+4. only then allow merge
+
+---
+
+## 6. Minimum Coverage Targets
+
+- line coverage >= 85%
+- branch coverage >= 80%
+- mutation testing for critical physics kernels (target threshold defined per module)
+
+---
+
+## 7. Benchmark Policy
+
+Maintain versioned benchmark set with:
+
+- source reference
+- scenario definition
+- expected range
+- tolerance rationale
+
+No tolerance may be changed without documented justification.

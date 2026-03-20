@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from simulator.campaign import run_mission_campaign
 from simulator.coupling import export_cfd_fsi_exchange
 from simulator.mesh import generate_mesh_report
 from simulator.native_kernel import run_native_kernel_benchmark
@@ -40,6 +41,7 @@ def main() -> None:
         "stability",
         "attitude",
         "line-reliability",
+        "campaign",
         "native-benchmark",
         "optimize",
         "pareto",
@@ -80,6 +82,9 @@ def main() -> None:
             )
         if cmd == "native-benchmark":
             command_parser.add_argument("--samples", type=int, default=24)
+        if cmd == "campaign":
+            command_parser.add_argument("--seeds", type=int, default=16)
+            command_parser.add_argument("--output", required=False)
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -150,6 +155,16 @@ def main() -> None:
         cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
         trajectory = simulate_trajectory(scenario, cd)
         print(_to_json(simulate_attitude_dynamics(scenario, trajectory)))
+    elif args.command == "campaign":
+        print(
+            _to_json(
+                run_mission_campaign(
+                    scenario=scenario,
+                    seeds_evaluated=args.seeds,
+                    output_json_path=args.output,
+                )
+            )
+        )
     elif args.command == "optimize":
         print(_to_json(run_optimization(scenario)))
     elif args.command == "pareto":

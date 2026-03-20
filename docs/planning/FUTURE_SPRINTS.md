@@ -16,6 +16,8 @@
 - Aggregate touchdown and load risk metrics across campaign seeds.
 - Export decision-ready risk summary artifacts.
 
+Status: completed in Sprint 14 implementation.
+
 ## Sprint 15 — Native Kernel Rollout Expansion (C++)
 
 - Implement C++ kernels for identified hotspots (`opening_load`, campaign propagation loop).

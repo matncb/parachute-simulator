@@ -195,6 +195,38 @@ class NativeKernelBenchmarkReport(BaseModel):
     warnings: list[str]
 
 
+class CampaignSampleReport(BaseModel):
+    seed: int
+    peak_total_load_n: float
+    structural_margin_ratio: float
+    drift_distance_p90_m: float
+    touchdown_velocity_p95_m_s: float
+    reliability_index: float
+    confidence_class: Literal["A", "B"]
+
+
+class MissionRiskSummaryReport(BaseModel):
+    sample_count: int
+    p50_peak_total_load_n: float
+    p95_peak_total_load_n: float
+    p95_drift_distance_m: float
+    p95_touchdown_velocity_m_s: float
+    mean_structural_margin_ratio: float
+    mean_reliability_index: float
+    overload_risk_probability: float
+    hard_touchdown_risk_probability: float
+    confidence_class: Literal["A", "B"]
+    warnings: list[str]
+
+
+class MissionCampaignReport(BaseModel):
+    baseline_seed: int
+    seeds_evaluated: int
+    samples: list[CampaignSampleReport]
+    risk_summary: MissionRiskSummaryReport
+    output_json_path: str | None = None
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

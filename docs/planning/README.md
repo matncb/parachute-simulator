@@ -27,6 +27,7 @@
 - [SPRINT_5_SUMMARY.md](SPRINT_5_SUMMARY.md) - multiobjective Pareto optimization
 - [SPRINT_6_SUMMARY.md](SPRINT_6_SUMMARY.md) - L2 Cd calibration and CFD/FSI exchange export
 - [SPRINT_7_SUMMARY.md](SPRINT_7_SUMMARY.md) - governance hardening (CI/Sonar/MCP/planning visibility)
+- [SPRINT_8_SUMMARY.md](SPRINT_8_SUMMARY.md) - mandatory Sonar quality gate and docker approval flow
 
 ---
 
@@ -39,4 +40,5 @@
 - Sprint 4: completed
 - Sprint 5: completed
 - Sprint 6: completed
-- Sprint 7: in progress
+- Sprint 7: completed
+- Sprint 8: completed

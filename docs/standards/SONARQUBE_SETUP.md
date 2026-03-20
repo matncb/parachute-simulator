@@ -7,7 +7,16 @@
 
 ## 1. Mandatory Quality Gate
 
-No merge to protected branches unless quality gate passes.
+No merge to protected branches unless all approval checks pass:
+
+1. `make docker-quality`
+2. mandatory Sonar scan with quality gate waiting
+
+Reference command for local approval pipeline:
+
+```bash
+SONAR_TOKEN=<token> make docker-approval
+```
 
 Recommended minimum gate:
 
@@ -32,7 +41,7 @@ Recommended minimum gate:
 2. add `SONAR_TOKEN` to CI secrets
 3. configure scanner file (`sonar-project.properties`)
 4. run tests with coverage before scan
-5. enforce PR quality gate check
+5. enforce PR quality gate check (blocking)
 
 ---
 
@@ -46,6 +55,14 @@ sonar.qualitygate.wait=true
 ```
 
 Adapt paths to final repository structure.
+
+---
+
+## 6. CI Enforcement
+
+- CI has a dedicated `sonar-gate` job.
+- The pipeline fails if `SONAR_TOKEN` is missing.
+- Sonar is not optional for approval.
 
 ---
 

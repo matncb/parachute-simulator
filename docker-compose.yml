@@ -34,3 +34,23 @@ services:
       SONAR_JDBC_PASSWORD: sonar
     ports:
       - "9000:9000"
+
+  sonar-scanner:
+    image: sonarsource/sonar-scanner-cli:5
+    working_dir: /app
+    depends_on:
+      - sonarqube
+    volumes:
+      - ./:/app
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+    command: >-
+      sh -lc "
+      if [ -z \"$$SONAR_TOKEN\" ]; then
+        echo 'ERROR: SONAR_TOKEN is required for sonar-scanner.';
+        exit 2;
+      fi;
+      sonar-scanner
+      -Dsonar.host.url=$$SONAR_HOST_URL
+      -Dsonar.token=$$SONAR_TOKEN
+      "

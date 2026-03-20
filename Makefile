@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -30,3 +30,12 @@ sonar-down:
 
 sonar-logs:
 	docker compose logs --tail=80 sonarqube
+
+docker-sonar-scan:
+	@if [ -z "$$SONAR_TOKEN" ]; then \
+		echo "ERROR: SONAR_TOKEN is required for docker-sonar-scan"; \
+		exit 2; \
+	fi
+	docker compose run --rm -e SONAR_TOKEN="$$SONAR_TOKEN" sonar-scanner
+
+docker-approval: docker-quality docker-sonar-scan

@@ -12,6 +12,8 @@ environment:
   altitude_m: 800.0
   air_density_kg_m3: null
   wind_speed_m_s: 4.0
+  wind_gust_std_m_s: 1.2
+  monte_carlo_samples: 64
   temperature_k: 284.0
 deployment:
   deploy_velocity_m_s: 28.0

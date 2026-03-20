@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from pathlib import Path
 from typing import Literal
 
@@ -10,6 +11,7 @@ from simulator.models import (
     CdReport,
     LoadReport,
     SimulationScenario,
+    StabilityReport,
     TrajectoryReport,
 )
 
@@ -272,7 +274,26 @@ def simulate_trajectory(scenario: SimulationScenario, cd: CdReport) -> Trajector
     terminal_velocity = math.sqrt((2.0 * mass * 9.80665) / (density * max(1e-9, cd.cd * area)))
     descent_time = scenario.environment.altitude_m / max(1e-6, 0.85 * terminal_velocity)
     drift_distance = scenario.environment.wind_speed_m_s * descent_time
-    landing_dispersion = 5.0 + 0.2 * drift_distance
+
+    rng = random.Random(scenario.optimization.seed + 300)
+    sample_drifts: list[float] = []
+    sample_touchdown_velocities: list[float] = []
+    for _ in range(scenario.environment.monte_carlo_samples):
+        gust = rng.gauss(0.0, scenario.environment.wind_gust_std_m_s)
+        sample_wind = max(0.0, scenario.environment.wind_speed_m_s + gust)
+        sample_drifts.append(sample_wind * descent_time)
+        touchdown_noise = rng.gauss(0.0, 0.04 * terminal_velocity)
+        sample_touchdown_velocities.append(max(0.1, terminal_velocity + touchdown_noise))
+
+    sample_drifts.sort()
+    sample_touchdown_velocities.sort()
+
+    p90_index = int(0.9 * (len(sample_drifts) - 1))
+    p95_touchdown_index = int(0.95 * (len(sample_touchdown_velocities) - 1))
+    drift_p90 = sample_drifts[p90_index]
+    touchdown_p95 = sample_touchdown_velocities[p95_touchdown_index]
+
+    landing_dispersion = 5.0 + 0.2 * drift_p90
 
     stability_index = 1.0 - (
         0.9 * scenario.parachute.vent_ratio + 0.4 * scenario.parachute.porosity
@@ -292,8 +313,55 @@ def simulate_trajectory(scenario: SimulationScenario, cd: CdReport) -> Trajector
         terminal_velocity_m_s=terminal_velocity,
         descent_time_s=descent_time,
         drift_distance_m=drift_distance,
+        drift_distance_p90_m=drift_p90,
         landing_dispersion_radius_m=landing_dispersion,
+        touchdown_velocity_p95_m_s=touchdown_p95,
         stability_index=stability_index,
+        confidence_class=confidence_class,
+        uncertainty_pct=uncertainty,
+        warnings=warnings,
+    )
+
+
+def analyze_stability(scenario: SimulationScenario) -> StabilityReport:
+    vent_grid = [0.0, 0.04, 0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32]
+    stability_values: list[float] = []
+
+    for vent_ratio in vent_grid:
+        value = 1.0 - (0.9 * vent_ratio + 0.4 * scenario.parachute.porosity)
+        stability_values.append(max(0.0, min(1.0, value)))
+
+    baseline = 1.0 - (
+        0.9 * scenario.parachute.vent_ratio + 0.4 * scenario.parachute.porosity
+    )
+    baseline = max(0.0, min(1.0, baseline))
+
+    min_stability = min(stability_values)
+    max_stability = max(stability_values)
+
+    target = 0.55
+    best_index = min(
+        range(len(vent_grid)),
+        key=lambda idx: abs(stability_values[idx] - target),
+    )
+    recommended_vent = vent_grid[best_index]
+
+    warnings: list[str] = []
+    confidence_class: Literal["A", "B"] = "A"
+    uncertainty = 14.0
+
+    if baseline < 0.35:
+        warnings.append("Baseline stability is low for current vent and porosity settings.")
+        confidence_class = "B"
+        uncertainty = 20.0
+
+    return StabilityReport(
+        baseline_stability_index=baseline,
+        min_stability_index=min_stability,
+        max_stability_index=max_stability,
+        recommended_vent_ratio=recommended_vent,
+        vent_ratio_grid=vent_grid,
+        stability_grid=stability_values,
         confidence_class=confidence_class,
         uncertainty_pct=uncertainty,
         warnings=warnings,

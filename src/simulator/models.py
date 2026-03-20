@@ -26,6 +26,8 @@ class EnvironmentProfile(BaseModel):
     altitude_m: float = Field(ge=0)
     air_density_kg_m3: float | None = Field(default=None, gt=0)
     wind_speed_m_s: float = Field(ge=0)
+    wind_gust_std_m_s: float = Field(default=1.0, ge=0)
+    monte_carlo_samples: int = Field(default=64, ge=8, le=1024)
     temperature_k: float = Field(default=288.15, gt=0)
 
 
@@ -85,8 +87,22 @@ class TrajectoryReport(BaseModel):
     terminal_velocity_m_s: float
     descent_time_s: float
     drift_distance_m: float
+    drift_distance_p90_m: float
     landing_dispersion_radius_m: float
+    touchdown_velocity_p95_m_s: float
     stability_index: float
+    confidence_class: Literal["A", "B"]
+    uncertainty_pct: float
+    warnings: list[str]
+
+
+class StabilityReport(BaseModel):
+    baseline_stability_index: float
+    min_stability_index: float
+    max_stability_index: float
+    recommended_vent_ratio: float
+    vent_ratio_grid: list[float]
+    stability_grid: list[float]
     confidence_class: Literal["A", "B"]
     uncertainty_pct: float
     warnings: list[str]
@@ -109,4 +125,5 @@ class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport
     trajectory: TrajectoryReport
+    stability: StabilityReport
     optimization: OptimizationReport

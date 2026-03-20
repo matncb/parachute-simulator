@@ -6,6 +6,7 @@ from typing import Any
 
 from simulator.optimization import run_optimization
 from simulator.physics import (
+    analyze_stability,
     cd_benchmark_rmse,
     estimate_cd_sprint1,
     simulate_opening_load,
@@ -25,7 +26,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="parachute-simulator")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    for cmd in ["run", "cd", "load", "trajectory", "optimize", "cd-benchmark"]:
+    for cmd in [
+        "run",
+        "cd",
+        "load",
+        "trajectory",
+        "stability",
+        "optimize",
+        "cd-benchmark",
+    ]:
         command_parser = subparsers.add_parser(cmd)
         if cmd != "cd-benchmark":
             command_parser.add_argument("--scenario", required=True)
@@ -56,6 +65,8 @@ def main() -> None:
     elif args.command == "trajectory":
         cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
         print(_to_json(simulate_trajectory(scenario, cd)))
+    elif args.command == "stability":
+        print(_to_json(analyze_stability(scenario)))
     elif args.command == "optimize":
         print(_to_json(run_optimization(scenario)))
 

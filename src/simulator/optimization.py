@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 
 from simulator.models import CandidateReport, OptimizationReport, SimulationScenario
-from simulator.physics import estimate_cd, simulate_opening_load, simulate_trajectory
+from simulator.physics import estimate_cd_sprint1, simulate_opening_load, simulate_trajectory
 
 
 def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
@@ -17,7 +17,7 @@ def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
         trial.parachute.porosity = rng.uniform(0.0, 0.25)
         trial.parachute.line_count = rng.randint(6, 32)
 
-        cd = estimate_cd(trial)
+        cd = estimate_cd_sprint1(trial, model_preference="auto")
         loads = simulate_opening_load(trial, cd)
         traj = simulate_trajectory(trial, cd)
 

@@ -5,7 +5,12 @@ import json
 from typing import Any
 
 from simulator.optimization import run_optimization
-from simulator.physics import estimate_cd, simulate_opening_load, simulate_trajectory
+from simulator.physics import (
+    cd_benchmark_rmse,
+    estimate_cd_sprint1,
+    simulate_opening_load,
+    simulate_trajectory,
+)
 from simulator.pipeline import run_pipeline
 from simulator.scenario import load_scenario
 
@@ -20,22 +25,36 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="parachute-simulator")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    for cmd in ["run", "cd", "load", "trajectory", "optimize"]:
+    for cmd in ["run", "cd", "load", "trajectory", "optimize", "cd-benchmark"]:
         command_parser = subparsers.add_parser(cmd)
-        command_parser.add_argument("--scenario", required=True)
+        if cmd != "cd-benchmark":
+            command_parser.add_argument("--scenario", required=True)
+            command_parser.add_argument(
+                "--cd-model",
+                choices=["auto", "l0", "l1"],
+                default="auto",
+            )
 
     args = parser.parse_args()
+    if args.command == "cd-benchmark":
+        payload = {
+            "rmse_l0": cd_benchmark_rmse("l0"),
+            "rmse_l1": cd_benchmark_rmse("l1"),
+        }
+        print(_to_json(payload))
+        return
+
     scenario = load_scenario(args.scenario)
 
     if args.command == "run":
-        print(_to_json(run_pipeline(scenario)))
+        print(_to_json(run_pipeline(scenario, cd_model_preference=args.cd_model)))
     elif args.command == "cd":
-        print(_to_json(estimate_cd(scenario)))
+        print(_to_json(estimate_cd_sprint1(scenario, model_preference=args.cd_model)))
     elif args.command == "load":
-        cd = estimate_cd(scenario)
+        cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
         print(_to_json(simulate_opening_load(scenario, cd)))
     elif args.command == "trajectory":
-        cd = estimate_cd(scenario)
+        cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
         print(_to_json(simulate_trajectory(scenario, cd)))
     elif args.command == "optimize":
         print(_to_json(run_optimization(scenario)))

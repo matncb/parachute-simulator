@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 CanopyType = Literal["hemispherical", "conical", "cruciform", "ring_slot", "ribbon"]
+CdModelPreference = Literal["auto", "l0", "l1"]
 
 
 class RocketConfig(BaseModel):
@@ -49,7 +50,7 @@ class SimulationScenario(BaseModel):
 class CdReport(BaseModel):
     cd: float
     reynolds_number: float
-    model_level: Literal["L0"]
+    model_level: Literal["L0", "L1"]
     confidence_class: Literal["A", "B"]
     uncertainty_pct: float
     warnings: list[str]

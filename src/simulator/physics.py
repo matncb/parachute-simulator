@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Literal
 
-from simulator.models import CdReport, LoadReport, SimulationScenario, TrajectoryReport
+from simulator.models import (
+    CdModelPreference,
+    CdReport,
+    LoadReport,
+    SimulationScenario,
+    TrajectoryReport,
+)
 
 SEA_LEVEL_DENSITY = 1.225
 SUTHERLAND_DYNAMIC_VISCOSITY = 1.8e-5
@@ -15,6 +23,69 @@ BASE_CD_BY_CANOPY: dict[str, float] = {
     "ring_slot": 1.60,
     "ribbon": 1.25,
 }
+
+
+def _benchmark_file_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "cd_benchmark.json"
+
+
+def load_cd_benchmark_cases() -> list[dict[str, float | str]]:
+    file_path = _benchmark_file_path()
+    raw = json.loads(file_path.read_text(encoding="utf-8"))
+    return list(raw)
+
+
+def _l0_cd_value(canopy_type: str, vent_ratio: float, porosity: float) -> float:
+    base_cd = BASE_CD_BY_CANOPY[canopy_type]
+    vent_correction = 1.0 - 0.35 * vent_ratio
+    porosity_correction = 1.0 - 0.45 * porosity
+    return base_cd * vent_correction * porosity_correction
+
+
+def _l1_bias_by_canopy() -> dict[str, float]:
+    cases = load_cd_benchmark_cases()
+    numerator: dict[str, float] = {}
+    denominator: dict[str, int] = {}
+
+    for case in cases:
+        canopy = str(case["canopy_type"])
+        predicted = _l0_cd_value(
+            canopy_type=canopy,
+            vent_ratio=float(case["vent_ratio"]),
+            porosity=float(case["porosity"]),
+        )
+        observed = float(case["observed_cd"])
+        ratio = observed / max(1e-9, predicted)
+        numerator[canopy] = numerator.get(canopy, 0.0) + ratio
+        denominator[canopy] = denominator.get(canopy, 0) + 1
+
+    return {
+        canopy: numerator[canopy] / denominator[canopy]
+        for canopy in numerator
+        if denominator[canopy] > 0
+    }
+
+
+def cd_benchmark_rmse(model_preference: Literal["l0", "l1"]) -> float:
+    cases = load_cd_benchmark_cases()
+    bias = _l1_bias_by_canopy()
+    sq_error_sum = 0.0
+
+    for case in cases:
+        canopy = str(case["canopy_type"])
+        l0 = _l0_cd_value(
+            canopy_type=canopy,
+            vent_ratio=float(case["vent_ratio"]),
+            porosity=float(case["porosity"]),
+        )
+        predicted = l0
+        if model_preference == "l1":
+            predicted *= bias.get(canopy, 1.0)
+
+        observed = float(case["observed_cd"])
+        sq_error_sum += (predicted - observed) ** 2
+
+    return math.sqrt(sq_error_sum / max(1, len(cases)))
 
 
 def compute_density_isa(altitude_m: float) -> float:
@@ -38,10 +109,11 @@ def estimate_cd(scenario: SimulationScenario) -> CdReport:
     velocity = scenario.deployment.deploy_velocity_m_s
     diameter = scenario.parachute.diameter_m
 
-    base_cd = BASE_CD_BY_CANOPY[scenario.parachute.canopy_type]
-    vent_correction = 1.0 - 0.35 * scenario.parachute.vent_ratio
-    porosity_correction = 1.0 - 0.45 * scenario.parachute.porosity
-    cd = base_cd * vent_correction * porosity_correction
+    cd = _l0_cd_value(
+        canopy_type=scenario.parachute.canopy_type,
+        vent_ratio=scenario.parachute.vent_ratio,
+        porosity=scenario.parachute.porosity,
+    )
 
     reynolds = density * velocity * diameter / SUTHERLAND_DYNAMIC_VISCOSITY
     warnings: list[str] = []
@@ -59,6 +131,44 @@ def estimate_cd(scenario: SimulationScenario) -> CdReport:
         model_level="L0",
         confidence_class=confidence_class,
         uncertainty_pct=uncertainty,
+        warnings=warnings,
+    )
+
+
+def estimate_cd_sprint1(
+    scenario: SimulationScenario,
+    model_preference: CdModelPreference = "auto",
+) -> CdReport:
+    l0_report = estimate_cd(scenario)
+    reynolds = l0_report.reynolds_number
+
+    warnings = list(l0_report.warnings)
+    in_l1_domain = 8e4 <= reynolds <= 1.5e6
+    prefer_l1 = model_preference in {"auto", "l1"}
+
+    if not prefer_l1:
+        return l0_report
+
+    if model_preference == "l1" and not in_l1_domain:
+        warnings.append("Forced L1 request outside calibration Reynolds band.")
+
+    if not in_l1_domain:
+        return l0_report.model_copy(update={"warnings": warnings})
+
+    bias = _l1_bias_by_canopy()
+    canopy = scenario.parachute.canopy_type
+    calibrated_cd = l0_report.cd * bias.get(canopy, 1.0)
+
+    if canopy not in bias:
+        warnings.append("No L1 calibration found for canopy type; fallback to L0 value.")
+        return l0_report.model_copy(update={"warnings": warnings})
+
+    return CdReport(
+        cd=calibrated_cd,
+        reynolds_number=l0_report.reynolds_number,
+        model_level="L1",
+        confidence_class="A",
+        uncertainty_pct=10.0,
         warnings=warnings,
     )
 

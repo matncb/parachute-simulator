@@ -3,12 +3,6 @@
 **Status**: planned backlog after Sprint 9
 **Last updated**: March 20, 2026
 
-## Sprint 11 — Line Material and Fatigue Reliability
-
-- Add line material database with temperature and strain-rate sensitivity.
-- Add fatigue damage index under repeated deployment scenarios.
-- Add reliability outputs for line safety margins.
-
 ## Sprint 12 — CFD/FSI Loopback Calibration
 
 - Import CFD/FSI result snapshots to recalibrate L2/L3 reduced models.

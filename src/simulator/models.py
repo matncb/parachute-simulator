@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 CanopyType = Literal["hemispherical", "conical", "cruciform", "ring_slot", "ribbon"]
 CdModelPreference = Literal["auto", "l0", "l1", "l2"]
+LineMaterialType = Literal["nylon", "kevlar", "dyneema"]
 
 
 class RocketConfig(BaseModel):
@@ -38,10 +39,12 @@ class DeploymentProfile(BaseModel):
 
 
 class LineMaterialProfile(BaseModel):
+    material_name: LineMaterialType = "nylon"
     line_stiffness_n_per_m: float = Field(default=18000.0, gt=0)
     line_damping_n_s_per_m: float = Field(default=180.0, gt=0)
     line_allowable_load_n: float = Field(default=1800.0, gt=0)
     load_distribution_skew: float = Field(default=0.25, ge=0, le=0.8)
+    deployment_cycles: int = Field(default=1, ge=1, le=1_000_000)
 
 
 class OptimizationConfig(BaseModel):
@@ -74,6 +77,9 @@ class LoadReport(BaseModel):
     peak_total_load_n: float
     opening_impulse_n_s: float
     opening_shock_index: float
+    fatigue_damage_index: float
+    reliability_index: float
+    effective_line_allowable_load_n: float
     peak_line_load_n: float
     critical_line_load_n: float
     line_loads_n: list[float]

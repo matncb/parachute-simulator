@@ -27,6 +27,27 @@ BASE_CD_BY_CANOPY: dict[str, float] = {
     "ribbon": 1.25,
 }
 
+LINE_MATERIAL_FACTORS: dict[str, dict[str, float]] = {
+    "nylon": {
+        "stiffness_scale": 1.00,
+        "damping_scale": 1.00,
+        "strength_scale": 1.00,
+        "fatigue_reference_cycles": 1200.0,
+    },
+    "kevlar": {
+        "stiffness_scale": 1.20,
+        "damping_scale": 0.90,
+        "strength_scale": 1.15,
+        "fatigue_reference_cycles": 2000.0,
+    },
+    "dyneema": {
+        "stiffness_scale": 1.10,
+        "damping_scale": 0.85,
+        "strength_scale": 1.08,
+        "fatigue_reference_cycles": 2400.0,
+    },
+}
+
 
 def _opening_benchmark_file_path() -> Path:
     return Path(__file__).resolve().parents[2] / "data" / "opening_load_benchmark.json"
@@ -332,9 +353,29 @@ def simulate_opening_load(
     area = canopy_projected_area_m2(scenario.parachute.diameter_m, scenario.parachute.vent_ratio)
 
     dynamic_pressure = 0.5 * density * velocity * velocity
-    line_stiffness = scenario.line_material.line_stiffness_n_per_m
-    line_damping = scenario.line_material.line_damping_n_s_per_m
-    allowable_line = scenario.line_material.line_allowable_load_n
+    material_name = scenario.line_material.material_name
+    material_factors = LINE_MATERIAL_FACTORS.get(material_name, LINE_MATERIAL_FACTORS["nylon"])
+    temp_c = scenario.environment.temperature_k - 273.15
+    strain_rate_scale = 1.0 + 0.06 * math.log1p(max(0.0, velocity) / 15.0)
+    thermal_strength_scale = max(0.72, min(1.08, 1.0 - 0.0018 * abs(temp_c - 20.0)))
+    thermal_stiffness_scale = max(0.78, min(1.12, 1.0 - 0.0012 * (temp_c - 20.0)))
+
+    line_stiffness = (
+        scenario.line_material.line_stiffness_n_per_m
+        * material_factors["stiffness_scale"]
+        * thermal_stiffness_scale
+    )
+    line_damping = (
+        scenario.line_material.line_damping_n_s_per_m
+        * material_factors["damping_scale"]
+        * (1.0 + 0.0015 * max(0.0, temp_c - 20.0))
+    )
+    allowable_line = (
+        scenario.line_material.line_allowable_load_n
+        * material_factors["strength_scale"]
+        * thermal_strength_scale
+        * strain_rate_scale
+    )
     skew = scenario.line_material.load_distribution_skew
 
     line_extension_m = max(0.03, 0.06 * velocity / 30.0)
@@ -390,6 +431,12 @@ def simulate_opening_load(
 
     structural_margin = allowable_line / max(1e-9, critical_line)
 
+    normalized_load = critical_line / max(1e-9, allowable_line)
+    fatigue_reference_cycles = material_factors["fatigue_reference_cycles"]
+    cycles_to_failure = fatigue_reference_cycles * max(0.12, normalized_load) ** -3.1
+    fatigue_damage = scenario.line_material.deployment_cycles / max(1e-9, cycles_to_failure)
+    reliability_index = math.exp(-fatigue_damage)
+
     warnings: list[str] = []
     confidence_class: Literal["A", "B"] = "A"
     uncertainty = 16.0
@@ -401,6 +448,10 @@ def simulate_opening_load(
         warnings.append("Structural margin below 1.0: line overload risk.")
         confidence_class = "B"
         uncertainty = max(uncertainty, 24.0)
+    if fatigue_damage > 0.25:
+        warnings.append("Fatigue damage index indicates elevated reuse risk.")
+        confidence_class = "B"
+        uncertainty = max(uncertainty, 22.0)
 
     return LoadReport(
         snatch_load_n=snatch_load,
@@ -408,6 +459,9 @@ def simulate_opening_load(
         peak_total_load_n=peak_total,
         opening_impulse_n_s=opening_impulse,
         opening_shock_index=opening_shock_index,
+        fatigue_damage_index=fatigue_damage,
+        reliability_index=reliability_index,
+        effective_line_allowable_load_n=allowable_line,
         peak_line_load_n=peak_line_avg,
         critical_line_load_n=critical_line,
         line_loads_n=line_loads,

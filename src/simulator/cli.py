@@ -38,6 +38,7 @@ def main() -> None:
         "trajectory",
         "stability",
         "attitude",
+        "line-reliability",
         "optimize",
         "pareto",
         "cd-benchmark",
@@ -123,7 +124,7 @@ def main() -> None:
         print(_to_json(run_pipeline(scenario, cd_model_preference=args.cd_model)))
     elif args.command == "cd":
         print(_to_json(estimate_cd_sprint1(scenario, model_preference=args.cd_model)))
-    elif args.command == "load":
+    elif args.command in {"load", "line-reliability"}:
         cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
         print(_to_json(simulate_opening_load(scenario, cd)))
     elif args.command == "trajectory":

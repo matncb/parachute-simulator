@@ -11,6 +11,9 @@ def test_line_distribution_respects_count() -> None:
     assert abs(sum(loads.line_loads_n) - loads.peak_total_load_n) < 1e-6
     assert loads.opening_impulse_n_s > 0
     assert loads.opening_shock_index > 0
+    assert loads.fatigue_damage_index >= 0
+    assert 0 < loads.reliability_index <= 1
+    assert loads.effective_line_allowable_load_n > 0
 
 
 def test_higher_velocity_increases_peak_load() -> None:

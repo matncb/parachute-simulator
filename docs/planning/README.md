@@ -31,6 +31,7 @@
 - [SPRINT_8_SUMMARY.md](SPRINT_8_SUMMARY.md) - mandatory Sonar quality gate and docker approval flow
 - [SPRINT_9_SUMMARY.md](SPRINT_9_SUMMARY.md) - opening-load benchmark calibration and transient shock metrics
 - [SPRINT_10_SUMMARY.md](SPRINT_10_SUMMARY.md) - attitude dynamics hooks and 6DoF preparation
+- [SPRINT_11_SUMMARY.md](SPRINT_11_SUMMARY.md) - line material sensitivity and fatigue reliability metrics
 
 ---
 
@@ -47,3 +48,4 @@
 - Sprint 8: completed
 - Sprint 9: completed
 - Sprint 10: completed
+- Sprint 11: completed

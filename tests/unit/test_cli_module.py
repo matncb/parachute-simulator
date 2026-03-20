@@ -91,3 +91,19 @@ def test_cli_main_attitude_command(monkeypatch, capsys) -> None:
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert payload["damping_ratio"] > 0
+
+
+def test_cli_main_line_reliability_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "line-reliability",
+            "--scenario",
+            "scenarios/baseline.yaml",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["fatigue_damage_index"] >= 0

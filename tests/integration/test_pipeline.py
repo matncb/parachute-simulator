@@ -15,6 +15,7 @@ def test_pipeline_generates_all_sections() -> None:
     assert report.stability.recommended_vent_ratio >= 0
     assert len(report.stability.vent_ratio_grid) == len(report.stability.stability_grid)
     assert report.optimization.seed == scenario.optimization.seed
+    assert isinstance(report.optimization.pareto_front, list)
 
 
 def test_primary_outputs_have_uncertainty() -> None:

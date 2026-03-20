@@ -35,6 +35,7 @@ def main() -> None:
         "trajectory",
         "stability",
         "optimize",
+        "pareto",
         "cd-benchmark",
         "mesh-generate",
     ]:
@@ -54,11 +55,11 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
-        payload = {
+        benchmark_payload = {
             "rmse_l0": cd_benchmark_rmse("l0"),
             "rmse_l1": cd_benchmark_rmse("l1"),
         }
-        print(_to_json(payload))
+        print(_to_json(benchmark_payload))
         return
 
     if args.command == "mesh-generate":
@@ -88,6 +89,18 @@ def main() -> None:
         print(_to_json(analyze_stability(scenario)))
     elif args.command == "optimize":
         print(_to_json(run_optimization(scenario)))
+    elif args.command == "pareto":
+        optimization_payload = run_optimization(scenario)
+        print(
+            _to_json(
+                {
+                    "seed": optimization_payload.seed,
+                    "pareto_front": [
+                        item.model_dump() for item in optimization_payload.pareto_front
+                    ],
+                }
+            )
+        )
 
 
 if __name__ == "__main__":

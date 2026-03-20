@@ -2,13 +2,58 @@ from __future__ import annotations
 
 import random
 
-from simulator.models import CandidateReport, OptimizationReport, SimulationScenario
+from simulator.models import (
+    CandidateReport,
+    OptimizationReport,
+    ParetoCandidateReport,
+    SimulationScenario,
+)
 from simulator.physics import estimate_cd_sprint1, simulate_opening_load, simulate_trajectory
+
+
+def _dominates(a: ParetoCandidateReport, b: ParetoCandidateReport) -> bool:
+    no_worse = (
+        a.critical_line_load_n <= b.critical_line_load_n
+        and a.touchdown_velocity_p95_m_s <= b.touchdown_velocity_p95_m_s
+        and a.drift_distance_p90_m <= b.drift_distance_p90_m
+    )
+    strictly_better = (
+        a.critical_line_load_n < b.critical_line_load_n
+        or a.touchdown_velocity_p95_m_s < b.touchdown_velocity_p95_m_s
+        or a.drift_distance_p90_m < b.drift_distance_p90_m
+    )
+    return no_worse and strictly_better
+
+
+def _extract_pareto_front(
+    candidates: list[ParetoCandidateReport],
+) -> list[ParetoCandidateReport]:
+    front: list[ParetoCandidateReport] = []
+    for candidate in candidates:
+        dominated = False
+        for other in candidates:
+            if other is candidate:
+                continue
+            if _dominates(other, candidate):
+                dominated = True
+                break
+        if not dominated:
+            front.append(candidate)
+
+    front.sort(
+        key=lambda item: (
+            item.touchdown_velocity_p95_m_s,
+            item.critical_line_load_n,
+            item.drift_distance_p90_m,
+        )
+    )
+    return front[:12]
 
 
 def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
     rng = random.Random(scenario.optimization.seed)
     candidates: list[CandidateReport] = []
+    pareto_pool: list[ParetoCandidateReport] = []
 
     for _ in range(scenario.optimization.population_size * scenario.optimization.generations):
         trial = scenario.model_copy(deep=True)
@@ -44,6 +89,24 @@ def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
                 objective_score=objective,
             )
         )
+        pareto_pool.append(
+            ParetoCandidateReport(
+                diameter_m=trial.parachute.diameter_m,
+                vent_ratio=trial.parachute.vent_ratio,
+                porosity=trial.parachute.porosity,
+                line_count=trial.parachute.line_count,
+                critical_line_load_n=loads.critical_line_load_n,
+                touchdown_velocity_p95_m_s=traj.touchdown_velocity_p95_m_s,
+                drift_distance_p90_m=traj.drift_distance_p90_m,
+                structural_margin_ratio=loads.structural_margin_ratio,
+                weighted_score=objective,
+            )
+        )
 
     candidates.sort(key=lambda item: item.objective_score)
-    return OptimizationReport(seed=scenario.optimization.seed, feasible_candidates=candidates[:10])
+    pareto_front = _extract_pareto_front(pareto_pool)
+    return OptimizationReport(
+        seed=scenario.optimization.seed,
+        feasible_candidates=candidates[:10],
+        pareto_front=pareto_front,
+    )

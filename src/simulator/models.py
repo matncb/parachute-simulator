@@ -116,9 +116,22 @@ class CandidateReport(BaseModel):
     objective_score: float
 
 
+class ParetoCandidateReport(BaseModel):
+    diameter_m: float
+    vent_ratio: float
+    porosity: float
+    line_count: int
+    critical_line_load_n: float
+    touchdown_velocity_p95_m_s: float
+    drift_distance_p90_m: float
+    structural_margin_ratio: float
+    weighted_score: float
+
+
 class OptimizationReport(BaseModel):
     seed: int
     feasible_candidates: list[CandidateReport]
+    pareto_front: list[ParetoCandidateReport] = []
 
 
 class MeshQualityReport(BaseModel):

@@ -7,6 +7,7 @@ from typing import Any
 
 from simulator.coupling import export_cfd_fsi_exchange
 from simulator.mesh import generate_mesh_report
+from simulator.native_kernel import run_native_kernel_benchmark
 from simulator.optimization import run_optimization
 from simulator.physics import (
     analyze_stability,
@@ -39,6 +40,7 @@ def main() -> None:
         "stability",
         "attitude",
         "line-reliability",
+        "native-benchmark",
         "optimize",
         "pareto",
         "cd-benchmark",
@@ -47,7 +49,13 @@ def main() -> None:
         "cfd-fsi-export",
     ]:
         command_parser = subparsers.add_parser(cmd)
-        if cmd not in {"cd-benchmark", "load-benchmark", "mesh-generate", "cfd-fsi-export"}:
+        if cmd not in {
+            "cd-benchmark",
+            "load-benchmark",
+            "native-benchmark",
+            "mesh-generate",
+            "cfd-fsi-export",
+        }:
             command_parser.add_argument("--scenario", required=True)
             command_parser.add_argument(
                 "--cd-model",
@@ -70,6 +78,8 @@ def main() -> None:
                 choices=["auto", "l0", "l1", "l2"],
                 default="auto",
             )
+        if cmd == "native-benchmark":
+            command_parser.add_argument("--samples", type=int, default=24)
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -87,6 +97,10 @@ def main() -> None:
             "rmse_calibrated": opening_load_benchmark_rmse(calibrated=True),
         }
         print(_to_json(load_benchmark_payload))
+        return
+
+    if args.command == "native-benchmark":
+        print(_to_json(run_native_kernel_benchmark(samples=args.samples)))
         return
 
     if args.command == "mesh-generate":

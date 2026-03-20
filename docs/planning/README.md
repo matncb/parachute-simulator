@@ -33,6 +33,7 @@
 - [SPRINT_10_SUMMARY.md](SPRINT_10_SUMMARY.md) - attitude dynamics hooks and 6DoF preparation
 - [SPRINT_11_SUMMARY.md](SPRINT_11_SUMMARY.md) - line material sensitivity and fatigue reliability metrics
 - [SPRINT_12_SUMMARY.md](SPRINT_12_SUMMARY.md) - accuracy hardening, native-kernel policy, and library verification protocol
+- [SPRINT_13_SUMMARY.md](SPRINT_13_SUMMARY.md) - native C++ opening-load kernel harness and equivalence benchmark
 
 ---
 
@@ -51,3 +52,4 @@
 - Sprint 10: completed
 - Sprint 11: completed
 - Sprint 12: completed
+- Sprint 13: completed

@@ -184,6 +184,17 @@ class CfdFsiExchangeReport(BaseModel):
     warnings: list[str]
 
 
+class NativeKernelBenchmarkReport(BaseModel):
+    kernel_name: str
+    samples: int
+    rmse_n: float
+    max_relative_error_pct: float
+    speedup_ratio: float
+    meets_accuracy_target: bool
+    accuracy_target_relative_error_pct: float
+    warnings: list[str]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

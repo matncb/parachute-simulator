@@ -107,3 +107,19 @@ def test_cli_main_line_reliability_command(monkeypatch, capsys) -> None:
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert payload["fatigue_damage_index"] >= 0
+
+
+def test_cli_main_native_benchmark_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "native-benchmark",
+            "--samples",
+            "8",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["kernel_name"] == "opening_load_kernel"

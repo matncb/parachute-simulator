@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from simulator.models import (
+    AttitudeReport,
     CdModelPreference,
     CdReport,
     LoadReport,
@@ -521,6 +522,53 @@ def analyze_stability(scenario: SimulationScenario) -> StabilityReport:
         recommended_vent_ratio=recommended_vent,
         vent_ratio_grid=vent_grid,
         stability_grid=stability_values,
+        confidence_class=confidence_class,
+        uncertainty_pct=uncertainty,
+        warnings=warnings,
+    )
+
+
+def simulate_attitude_dynamics(
+    scenario: SimulationScenario,
+    trajectory: TrajectoryReport,
+) -> AttitudeReport:
+    vent = scenario.parachute.vent_ratio
+    porosity = scenario.parachute.porosity
+    gust_std = scenario.environment.wind_gust_std_m_s
+    wind = scenario.environment.wind_speed_m_s
+
+    natural_frequency_hz = 0.45 + 0.85 * (1.0 - vent) - 0.25 * porosity
+    natural_frequency_hz = max(0.15, natural_frequency_hz)
+
+    damping_ratio = 0.20 + 0.55 * vent + 0.20 * porosity
+    damping_ratio = max(0.08, min(1.10, damping_ratio))
+
+    settling_time_s = 4.0 / max(1e-6, damping_ratio * 2.0 * math.pi * natural_frequency_hz)
+
+    gust_factor = gust_std / max(1.0, wind + 0.6)
+    max_swing_angle = 4.0 + 42.0 * gust_factor / (1.0 + 2.2 * damping_ratio)
+    max_swing_angle = min(35.0, max(1.0, max_swing_angle))
+
+    yaw_rate_p95 = 2.2 * max_swing_angle / max(0.2, settling_time_s)
+
+    warnings: list[str] = []
+    confidence_class: Literal["A", "B"] = "A"
+    uncertainty = 16.0
+
+    if trajectory.stability_index < 0.35:
+        warnings.append("Low stability index may amplify attitude excursions.")
+        confidence_class = "B"
+        uncertainty = 24.0
+    if gust_std > 4.0:
+        warnings.append("High gust standard deviation increases attitude uncertainty.")
+        uncertainty = max(uncertainty, 22.0)
+
+    return AttitudeReport(
+        natural_frequency_hz=natural_frequency_hz,
+        damping_ratio=damping_ratio,
+        settling_time_s=settling_time_s,
+        max_swing_angle_deg=max_swing_angle,
+        yaw_rate_p95_deg_s=yaw_rate_p95,
         confidence_class=confidence_class,
         uncertainty_pct=uncertainty,
         warnings=warnings,

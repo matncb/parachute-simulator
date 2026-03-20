@@ -3,12 +3,6 @@
 **Status**: planned backlog after Sprint 9
 **Last updated**: March 20, 2026
 
-## Sprint 10 — 6DoF and Coupled Attitude Dynamics
-
-- Extend trajectory from 3DoF assumptions to 6DoF state integration hooks.
-- Add aerodynamic moment envelope and damping coefficients.
-- Add stability acceptance checks under gust disturbances.
-
 ## Sprint 11 — Line Material and Fatigue Reliability
 
 - Add line material database with temperature and strain-rate sensitivity.

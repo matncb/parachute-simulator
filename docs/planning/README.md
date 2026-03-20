@@ -30,6 +30,7 @@
 - [SPRINT_7_SUMMARY.md](SPRINT_7_SUMMARY.md) - governance hardening (CI/Sonar/MCP/planning visibility)
 - [SPRINT_8_SUMMARY.md](SPRINT_8_SUMMARY.md) - mandatory Sonar quality gate and docker approval flow
 - [SPRINT_9_SUMMARY.md](SPRINT_9_SUMMARY.md) - opening-load benchmark calibration and transient shock metrics
+- [SPRINT_10_SUMMARY.md](SPRINT_10_SUMMARY.md) - attitude dynamics hooks and 6DoF preparation
 
 ---
 
@@ -44,4 +45,5 @@
 - Sprint 6: completed
 - Sprint 7: completed
 - Sprint 8: completed
-- Sprint 9: in progress
+- Sprint 9: completed
+- Sprint 10: completed

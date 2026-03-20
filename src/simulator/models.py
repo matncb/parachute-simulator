@@ -110,6 +110,17 @@ class StabilityReport(BaseModel):
     warnings: list[str]
 
 
+class AttitudeReport(BaseModel):
+    natural_frequency_hz: float
+    damping_ratio: float
+    settling_time_s: float
+    max_swing_angle_deg: float
+    yaw_rate_p95_deg_s: float
+    confidence_class: Literal["A", "B"]
+    uncertainty_pct: float
+    warnings: list[str]
+
+
 class CandidateReport(BaseModel):
     diameter_m: float
     vent_ratio: float
@@ -172,4 +183,5 @@ class PipelineReport(BaseModel):
     loads: LoadReport
     trajectory: TrajectoryReport
     stability: StabilityReport
+    attitude: AttitudeReport
     optimization: OptimizationReport

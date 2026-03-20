@@ -13,6 +13,7 @@ from simulator.physics import (
     cd_benchmark_rmse,
     estimate_cd_sprint1,
     opening_load_benchmark_rmse,
+    simulate_attitude_dynamics,
     simulate_opening_load,
     simulate_trajectory,
 )
@@ -36,6 +37,7 @@ def main() -> None:
         "load",
         "trajectory",
         "stability",
+        "attitude",
         "optimize",
         "pareto",
         "cd-benchmark",
@@ -129,6 +131,10 @@ def main() -> None:
         print(_to_json(simulate_trajectory(scenario, cd)))
     elif args.command == "stability":
         print(_to_json(analyze_stability(scenario)))
+    elif args.command == "attitude":
+        cd = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
+        trajectory = simulate_trajectory(scenario, cd)
+        print(_to_json(simulate_attitude_dynamics(scenario, trajectory)))
     elif args.command == "optimize":
         print(_to_json(run_optimization(scenario)))
     elif args.command == "pareto":

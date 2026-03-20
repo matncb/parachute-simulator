@@ -75,3 +75,19 @@ def test_cli_main_cfd_fsi_export_command(monkeypatch, capsys, tmp_path) -> None:
     payload = json.loads(output)
     assert payload["mesh_obj_path"] == str(mesh_path)
     assert payload["exchange_json_path"] == str(exchange_path)
+
+
+def test_cli_main_attitude_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "attitude",
+            "--scenario",
+            "scenarios/baseline.yaml",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["damping_ratio"] > 0

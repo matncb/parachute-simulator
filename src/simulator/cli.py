@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from simulator.coupling import export_cfd_fsi_exchange
 from simulator.mesh import generate_mesh_report
 from simulator.optimization import run_optimization
 from simulator.physics import (
@@ -38,13 +39,14 @@ def main() -> None:
         "pareto",
         "cd-benchmark",
         "mesh-generate",
+        "cfd-fsi-export",
     ]:
         command_parser = subparsers.add_parser(cmd)
-        if cmd not in {"cd-benchmark", "mesh-generate"}:
+        if cmd not in {"cd-benchmark", "mesh-generate", "cfd-fsi-export"}:
             command_parser.add_argument("--scenario", required=True)
             command_parser.add_argument(
                 "--cd-model",
-                choices=["auto", "l0", "l1"],
+                choices=["auto", "l0", "l1", "l2"],
                 default="auto",
             )
         if cmd == "mesh-generate":
@@ -52,25 +54,55 @@ def main() -> None:
             command_parser.add_argument("--output", required=True)
             command_parser.add_argument("--radial-segments", type=int, default=24)
             command_parser.add_argument("--circum-segments", type=int, default=48)
+        if cmd == "cfd-fsi-export":
+            command_parser.add_argument("--scenario", required=True)
+            command_parser.add_argument("--mesh-output", required=True)
+            command_parser.add_argument("--exchange-output", required=True)
+            command_parser.add_argument("--radial-segments", type=int, default=24)
+            command_parser.add_argument("--circum-segments", type=int, default=48)
+            command_parser.add_argument(
+                "--cd-model",
+                choices=["auto", "l0", "l1", "l2"],
+                default="auto",
+            )
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
         benchmark_payload = {
             "rmse_l0": cd_benchmark_rmse("l0"),
             "rmse_l1": cd_benchmark_rmse("l1"),
+            "rmse_l2": cd_benchmark_rmse("l2"),
         }
         print(_to_json(benchmark_payload))
         return
 
     if args.command == "mesh-generate":
         scenario = load_scenario(args.scenario)
-        report = generate_mesh_report(
+        mesh_payload = generate_mesh_report(
             parachute=scenario.parachute,
             output_obj_path=str(Path(args.output)),
             radial_segments=args.radial_segments,
             circumferential_segments=args.circum_segments,
         )
-        print(_to_json(report))
+        print(_to_json(mesh_payload))
+        return
+
+    if args.command == "cfd-fsi-export":
+        scenario = load_scenario(args.scenario)
+        cd_report = estimate_cd_sprint1(scenario, model_preference=args.cd_model)
+        mesh_report = generate_mesh_report(
+            parachute=scenario.parachute,
+            output_obj_path=str(Path(args.mesh_output)),
+            radial_segments=args.radial_segments,
+            circumferential_segments=args.circum_segments,
+        )
+        exchange_report = export_cfd_fsi_exchange(
+            scenario=scenario,
+            cd=cd_report,
+            mesh_report=mesh_report,
+            output_json_path=str(Path(args.exchange_output)),
+        )
+        print(_to_json(exchange_report))
         return
 
     scenario = load_scenario(args.scenario)

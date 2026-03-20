@@ -50,3 +50,28 @@ def test_cli_main_pareto_command(monkeypatch, capsys) -> None:
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert "pareto_front" in payload
+
+
+def test_cli_main_cfd_fsi_export_command(monkeypatch, capsys, tmp_path) -> None:
+    mesh_path = tmp_path / "mesh.obj"
+    exchange_path = tmp_path / "exchange.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "cfd-fsi-export",
+            "--scenario",
+            "scenarios/baseline.yaml",
+            "--mesh-output",
+            str(mesh_path),
+            "--exchange-output",
+            str(exchange_path),
+            "--cd-model",
+            "l2",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["mesh_obj_path"] == str(mesh_path)
+    assert payload["exchange_json_path"] == str(exchange_path)

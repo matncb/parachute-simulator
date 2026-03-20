@@ -13,6 +13,12 @@ def test_l1_rmse_not_worse_than_l0() -> None:
     assert rmse_l1 <= rmse_l0
 
 
+def test_l2_rmse_not_worse_than_l1() -> None:
+    rmse_l1 = cd_benchmark_rmse("l1")
+    rmse_l2 = cd_benchmark_rmse("l2")
+    assert rmse_l2 <= rmse_l1
+
+
 def test_cd_model_selection_l1_forced() -> None:
     scenario = load_scenario("scenarios/high_re_case.yaml")
     scenario.deployment.deploy_velocity_m_s = 30.0

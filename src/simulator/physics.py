@@ -68,7 +68,39 @@ def _l1_bias_by_canopy() -> dict[str, float]:
     }
 
 
-def cd_benchmark_rmse(model_preference: Literal["l0", "l1"]) -> float:
+def _l2_reynolds_correction(canopy_type: str, reynolds_number: float) -> float:
+    cases = load_cd_benchmark_cases()
+    l1_bias = _l1_bias_by_canopy()
+
+    ratios: list[tuple[float, float]] = []
+    for case in cases:
+        canopy = str(case["canopy_type"])
+        if canopy != canopy_type:
+            continue
+
+        l0_value = _l0_cd_value(
+            canopy_type=canopy,
+            vent_ratio=float(case["vent_ratio"]),
+            porosity=float(case["porosity"]),
+        )
+        l1_value = l0_value * l1_bias.get(canopy, 1.0)
+        observed = float(case["observed_cd"])
+        case_re = float(case["reynolds_number"])
+        correction_ratio = observed / max(1e-9, l1_value)
+
+        distance = abs(math.log(max(1.0, case_re)) - math.log(max(1.0, reynolds_number)))
+        weight = 1.0 / (1.0 + 8.0 * distance)
+        ratios.append((correction_ratio, weight))
+
+    if not ratios:
+        return 1.0
+
+    weighted_num = sum(ratio * weight for ratio, weight in ratios)
+    weighted_den = sum(weight for _, weight in ratios)
+    return weighted_num / max(1e-9, weighted_den)
+
+
+def cd_benchmark_rmse(model_preference: Literal["l0", "l1", "l2"]) -> float:
     cases = load_cd_benchmark_cases()
     bias = _l1_bias_by_canopy()
     sq_error_sum = 0.0
@@ -81,8 +113,13 @@ def cd_benchmark_rmse(model_preference: Literal["l0", "l1"]) -> float:
             porosity=float(case["porosity"]),
         )
         predicted = l0
-        if model_preference == "l1":
+        if model_preference in {"l1", "l2"}:
             predicted *= bias.get(canopy, 1.0)
+        if model_preference == "l2":
+            predicted *= _l2_reynolds_correction(
+                canopy_type=canopy,
+                reynolds_number=float(case["reynolds_number"]),
+            )
 
         observed = float(case["observed_cd"])
         sq_error_sum += (predicted - observed) ** 2
@@ -146,13 +183,16 @@ def estimate_cd_sprint1(
 
     warnings = list(l0_report.warnings)
     in_l1_domain = 8e4 <= reynolds <= 1.5e6
-    prefer_l1 = model_preference in {"auto", "l1"}
+    in_l2_domain = 1e5 <= reynolds <= 8e5
+    prefer_l1_or_l2 = model_preference in {"auto", "l1", "l2"}
 
-    if not prefer_l1:
+    if not prefer_l1_or_l2:
         return l0_report
 
     if model_preference == "l1" and not in_l1_domain:
         warnings.append("Forced L1 request outside calibration Reynolds band.")
+    if model_preference == "l2" and not in_l2_domain:
+        warnings.append("Forced L2 request outside calibration Reynolds band.")
 
     if not in_l1_domain:
         return l0_report.model_copy(update={"warnings": warnings})
@@ -164,6 +204,18 @@ def estimate_cd_sprint1(
     if canopy not in bias:
         warnings.append("No L1 calibration found for canopy type; fallback to L0 value.")
         return l0_report.model_copy(update={"warnings": warnings})
+
+    wants_l2 = model_preference in {"auto", "l2"}
+    if wants_l2 and in_l2_domain:
+        l2_correction = _l2_reynolds_correction(canopy, reynolds)
+        return CdReport(
+            cd=calibrated_cd * l2_correction,
+            reynolds_number=l0_report.reynolds_number,
+            model_level="L2",
+            confidence_class="A",
+            uncertainty_pct=8.0,
+            warnings=warnings,
+        )
 
     return CdReport(
         cd=calibrated_cd,

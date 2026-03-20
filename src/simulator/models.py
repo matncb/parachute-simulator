@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 CanopyType = Literal["hemispherical", "conical", "cruciform", "ring_slot", "ribbon"]
-CdModelPreference = Literal["auto", "l0", "l1"]
+CdModelPreference = Literal["auto", "l0", "l1", "l2"]
 
 
 class RocketConfig(BaseModel):
@@ -62,7 +62,7 @@ class SimulationScenario(BaseModel):
 class CdReport(BaseModel):
     cd: float
     reynolds_number: float
-    model_level: Literal["L0", "L1"]
+    model_level: Literal["L0", "L1", "L2"]
     confidence_class: Literal["A", "B"]
     uncertainty_pct: float
     warnings: list[str]
@@ -151,6 +151,18 @@ class MeshGenerationReport(BaseModel):
     face_count: int
     obj_path: str
     quality: MeshQualityReport
+
+
+class CfdFsiExchangeReport(BaseModel):
+    mesh_obj_path: str
+    exchange_json_path: str
+    cd_model_level: Literal["L0", "L1", "L2"]
+    reference_cd: float
+    reynolds_number: float
+    line_stiffness_n_per_m: float
+    line_damping_n_s_per_m: float
+    inflation_time_s: float
+    warnings: list[str]
 
 
 class PipelineReport(BaseModel):

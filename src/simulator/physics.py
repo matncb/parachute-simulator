@@ -182,32 +182,74 @@ def simulate_opening_load(scenario: SimulationScenario, cd: CdReport) -> LoadRep
     area = canopy_projected_area_m2(scenario.parachute.diameter_m, scenario.parachute.vent_ratio)
 
     dynamic_pressure = 0.5 * density * velocity * velocity
-    opening_factor = 1.8
-    peak_total = dynamic_pressure * area * cd.cd * opening_factor
-    peak_total *= 1.0 + 0.3 * scenario.parachute.porosity
-    peak_line = 1.25 * peak_total / scenario.parachute.line_count
+    line_stiffness = scenario.line_material.line_stiffness_n_per_m
+    line_damping = scenario.line_material.line_damping_n_s_per_m
+    allowable_line = scenario.line_material.line_allowable_load_n
+    skew = scenario.line_material.load_distribution_skew
 
-    time_history = [0.0, 0.2, 0.4, 0.8, 1.2, 2.0]
+    line_extension_m = max(0.03, 0.06 * velocity / 30.0)
+    snatch_load = (
+        line_stiffness * line_extension_m
+        + line_damping * velocity
+    ) * (1.0 + 0.3 * scenario.deployment.reefing_ratio)
+
+    inflation_factor = 1.65 + 0.35 * (1.0 - scenario.deployment.reefing_ratio)
+    inflation_peak = dynamic_pressure * area * cd.cd * inflation_factor
+    inflation_peak *= 1.0 + 0.25 * scenario.parachute.porosity
+
+    peak_total = max(snatch_load, inflation_peak)
+    peak_line_avg = peak_total / scenario.parachute.line_count
+
+    critical_line = peak_line_avg * (1.0 + skew)
+    if scenario.parachute.line_count == 1:
+        line_loads = [peak_total]
+        critical_line = peak_total
+    else:
+        non_critical = (
+            peak_total - critical_line
+        ) / (scenario.parachute.line_count - 1)
+        line_loads = [critical_line] + [non_critical] * (scenario.parachute.line_count - 1)
+
+    total_duration = max(2.5, 2.0 + scenario.deployment.inflation_time_s)
+    time_history = [
+        0.0,
+        0.15,
+        0.35,
+        0.35 + 0.5 * scenario.deployment.inflation_time_s,
+        0.35 + scenario.deployment.inflation_time_s,
+        total_duration,
+    ]
     load_history = [
         0.0,
+        snatch_load,
+        0.75 * peak_total,
+        inflation_peak,
         0.65 * peak_total,
-        peak_total,
-        0.72 * peak_total,
-        0.55 * peak_total,
-        0.40 * peak_total,
+        0.42 * peak_total,
     ]
+
+    structural_margin = allowable_line / max(1e-9, critical_line)
 
     warnings: list[str] = []
     confidence_class: Literal["A", "B"] = "A"
-    uncertainty = 18.0
+    uncertainty = 16.0
     if cd.confidence_class == "B":
         confidence_class = "B"
-        uncertainty = 24.0
+        uncertainty = 22.0
         warnings.append("Load confidence downgraded due to Cd model domain warning.")
+    if structural_margin < 1.0:
+        warnings.append("Structural margin below 1.0: line overload risk.")
+        confidence_class = "B"
+        uncertainty = max(uncertainty, 24.0)
 
     return LoadReport(
+        snatch_load_n=snatch_load,
+        inflation_peak_load_n=inflation_peak,
         peak_total_load_n=peak_total,
-        peak_line_load_n=peak_line,
+        peak_line_load_n=peak_line_avg,
+        critical_line_load_n=critical_line,
+        line_loads_n=line_loads,
+        structural_margin_ratio=structural_margin,
         time_history_s=time_history,
         load_history_n=load_history,
         confidence_class=confidence_class,

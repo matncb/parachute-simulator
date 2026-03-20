@@ -31,6 +31,15 @@ class EnvironmentProfile(BaseModel):
 
 class DeploymentProfile(BaseModel):
     deploy_velocity_m_s: float = Field(gt=0)
+    inflation_time_s: float = Field(default=1.2, gt=0)
+    reefing_ratio: float = Field(default=0.2, ge=0, le=0.8)
+
+
+class LineMaterialProfile(BaseModel):
+    line_stiffness_n_per_m: float = Field(default=18000.0, gt=0)
+    line_damping_n_s_per_m: float = Field(default=180.0, gt=0)
+    line_allowable_load_n: float = Field(default=1800.0, gt=0)
+    load_distribution_skew: float = Field(default=0.25, ge=0, le=0.8)
 
 
 class OptimizationConfig(BaseModel):
@@ -44,6 +53,7 @@ class SimulationScenario(BaseModel):
     parachute: ParachuteGeometry
     environment: EnvironmentProfile
     deployment: DeploymentProfile
+    line_material: LineMaterialProfile = LineMaterialProfile()
     optimization: OptimizationConfig = OptimizationConfig()
 
 
@@ -57,8 +67,13 @@ class CdReport(BaseModel):
 
 
 class LoadReport(BaseModel):
+    snatch_load_n: float
+    inflation_peak_load_n: float
     peak_total_load_n: float
     peak_line_load_n: float
+    critical_line_load_n: float
+    line_loads_n: list[float]
+    structural_margin_ratio: float
     time_history_s: list[float]
     load_history_n: list[float]
     confidence_class: Literal["A", "B"]

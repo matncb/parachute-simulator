@@ -8,6 +8,8 @@ def test_pipeline_generates_all_sections() -> None:
 
     assert report.cd.cd > 0
     assert report.loads.peak_total_load_n > 0
+    assert report.loads.critical_line_load_n >= report.loads.peak_line_load_n
+    assert len(report.loads.line_loads_n) == scenario.parachute.line_count
     assert report.trajectory.terminal_velocity_m_s > 0
     assert report.optimization.seed == scenario.optimization.seed
 

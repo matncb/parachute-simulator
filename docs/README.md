@@ -17,6 +17,7 @@
 
 ### Planning
 
+- [planning/README.md](planning/README.md)
 - [planning/01-literature-review.md](planning/01-literature-review.md)
 - [planning/02-prd.md](planning/02-prd.md)
 - [planning/03-architecture-and-stack.md](planning/03-architecture-and-stack.md)
@@ -24,6 +25,12 @@
 - [planning/05-mesh-and-geometry-strategy.md](planning/05-mesh-and-geometry-strategy.md)
 - [planning/06-optimization-strategy.md](planning/06-optimization-strategy.md)
 - [planning/07-vnv-and-error-budget.md](planning/07-vnv-and-error-budget.md)
+- [planning/SPRINT_2_SUMMARY.md](planning/SPRINT_2_SUMMARY.md)
+- [planning/SPRINT_3_SUMMARY.md](planning/SPRINT_3_SUMMARY.md)
+- [planning/SPRINT_4_SUMMARY.md](planning/SPRINT_4_SUMMARY.md)
+- [planning/SPRINT_5_SUMMARY.md](planning/SPRINT_5_SUMMARY.md)
+- [planning/SPRINT_6_SUMMARY.md](planning/SPRINT_6_SUMMARY.md)
+- [planning/SPRINT_7_SUMMARY.md](planning/SPRINT_7_SUMMARY.md)
 
 ### Physics and Mathematics
 
@@ -43,6 +50,7 @@
 - [standards/E2E_TESTING_GUIDE.md](standards/E2E_TESTING_GUIDE.md)
 - [standards/SONARQUBE_SETUP.md](standards/SONARQUBE_SETUP.md)
 - [standards/LLM_AGENTS_GUIDE.md](standards/LLM_AGENTS_GUIDE.md)
+- [standards/MCP_SETUP.md](standards/MCP_SETUP.md)
 
 ---
 

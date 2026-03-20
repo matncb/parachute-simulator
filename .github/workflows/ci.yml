@@ -2,9 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main, planning, sprint-0-foundation]
+    branches:
+      - main
+      - planning
+      - sprint-*
   pull_request:
-    branches: [main, planning]
+    branches:
+      - main
+      - planning
+  workflow_dispatch:
 
 jobs:
   quality-and-tests:
@@ -35,7 +41,7 @@ jobs:
 
       - name: Sonar scan
         if: ${{ secrets.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarcloud-github-action@master
+        uses: SonarSource/sonarcloud-github-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

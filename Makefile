@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -21,3 +21,12 @@ run-baseline:
 
 docker-quality:
 	docker compose run --rm quality
+
+sonar-up:
+	docker compose up -d sonar-db sonarqube
+
+sonar-down:
+	docker compose stop sonarqube sonar-db
+
+sonar-logs:
+	docker compose logs --tail=80 sonarqube

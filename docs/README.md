@@ -18,6 +18,8 @@
 - [PROJECT_STATUS.md](PROJECT_STATUS.md) - estado atual, funcionalidades entregues e prontidão
 - [RUNBOOK.md](RUNBOOK.md) - guia operacional completo (local e Docker)
 - [FEATURE_AUDIT.md](FEATURE_AUDIT.md) - matriz de implementação e evidências de verificação
+- [references/knacke.pdf](references/knacke.pdf) - primary reference document
+- [../data/README.md](../data/README.md) - benchmark and artifact provenance
 
 ### Planning
 

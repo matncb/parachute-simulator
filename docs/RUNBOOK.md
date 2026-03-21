@@ -1,123 +1,91 @@
-# Runbook Operacional Completo
+# Full Operational Runbook (Docker-First)
 
-## 1) Objetivo
+## 1) Purpose
 
-Este runbook é o guia de operação ponta-a-ponta do projeto, incluindo:
+This runbook describes the full operational path for the project with Docker as the primary runtime:
 
-- execução local na máquina,
-- execução completa em Docker,
-- configuração automática do Sonar local,
-- execução de pipeline de release candidate,
-- interpretação dos artefatos e do comportamento do sistema após rodar.
+- full quality and Sonar setup,
+- release-candidate pipeline,
+- command-level behavior,
+- generated artifacts and go/no-go criteria.
+
+Local Python execution is optional and intended only for debugging/development.
 
 ---
 
-## 2) Pré-requisitos
-
-### Execução local
-
-- Linux/macOS (ou WSL2)
-- Python 3.11+
-- `pip`
-- `g++` (para benchmarks nativos C++)
-
-### Execução Docker (recomendada)
+## 2) Prerequisites
 
 - Docker Engine
 - Docker Compose
 
----
+Optional (for local-only debugging):
 
-## 3) Instalação local (máquina)
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .[dev]
-```
-
-### Validação rápida local
-
-```bash
-python -m simulator.cli run --scenario scenarios/baseline.yaml
-```
-
-### Qualidade local
-
-```bash
-ruff check .
-mypy src
-pytest
-```
+- Python 3.11+
+- `g++`
 
 ---
 
-## 4) Instalação Docker
+## 3) Bootstrap and first full run
 
 ```bash
 docker compose build
+make sonar-bootstrap-local
+make docker-release-candidate-auto
 ```
 
-### Qualidade em Docker
+What this does:
 
-```bash
-make docker-quality
-```
-
-Esse comando roda:
-
-- lint (`ruff`)
-- type-check (`mypy`)
-- testes (`pytest` + cobertura)
+1. builds images,
+2. starts SonarQube and database,
+3. auto-generates local Sonar token,
+4. runs quality + Sonar + release freeze + release sign-off.
 
 ---
 
-## 5) Configuração Sonar totalmente automática
+## 4) Sonar automation details
 
-## (Sem intervenção manual de token)
+### Automatic setup
 
 ```bash
 make sonar-bootstrap-local
 ```
 
-Esse comando automatiza:
+This runs `scripts/setup_sonar_local.sh`, which:
 
-1. sobe `sonar-db` + `sonarqube`,
-2. aguarda Sonar ficar `UP`,
-3. gera token via API,
-4. salva token em `.sonar.env`.
+1. starts `sonar-db` and `sonarqube`,
+2. waits until Sonar status is `UP`,
+3. calls Sonar API to generate a token,
+4. writes token into `.sonar.env`.
 
-Depois disso, você pode rodar:
+### Scan command
 
 ```bash
 make docker-sonar-scan
 ```
 
-Observações:
+Token resolution order:
 
-- o `make docker-sonar-scan` agora aceita token por:
-  - variável `SONAR_TOKEN`, ou
-  - arquivo `.sonar.env`.
-- o arquivo `.sonar.env` está no `.gitignore`.
+1. `SONAR_TOKEN` env var,
+2. `.sonar.env` file.
 
 ---
 
-## 6) Pipeline RC completo (objetivo principal em Docker)
+## 5) Full release-candidate pipeline
 
-### Fluxo automático completo
+### Single command
 
 ```bash
 make docker-release-candidate-auto
 ```
 
-Esse alvo executa:
+### Expanded sequence
 
 1. `make docker-quality`
 2. `make docker-sonar-scan`
 3. `make docker-release-freeze-baseline`
 4. `make docker-release-signoff`
 
-### Script equivalente
+### Equivalent shell script
 
 ```bash
 ./scripts/run_release_candidate.sh
@@ -125,9 +93,9 @@ Esse alvo executa:
 
 ---
 
-## 7) Comandos funcionais (CLI)
+## 6) Functional command map
 
-## Física e missão
+### Physics core
 
 - `run`
 - `cd`
@@ -136,19 +104,19 @@ Esse alvo executa:
 - `stability`
 - `attitude`
 - `line-reliability`
+
+### Mission and optimization
+
 - `campaign`
-
-## Otimização
-
 - `optimize`
 - `pareto`
 
-## Nativo C++
+### Native acceleration
 
 - `native-benchmark`
 - `native-campaign-benchmark`
 
-## V&V e hardening
+### Validation and quality gates
 
 - `high-fidelity-validate`
 - `monotonic-validate`
@@ -160,65 +128,76 @@ Esse alvo executa:
 - `determinism-validate`
 - `environment-fingerprint`
 
-## Release candidate
+### Release-candidate operations
 
 - `release-freeze-baseline`
 - `release-signoff`
 
-## Geometria e acoplamento
+### Geometry and coupling
 
 - `mesh-generate`
 - `cfd-fsi-export`
 
 ---
 
-## 8) O que acontece quando você executa
+## 7) Runtime behavior after execution
 
-### Exemplo: `run`
+### `run`
 
-- carrega cenário YAML,
-- estima `Cd`,
-- simula cargas,
-- simula trajetória,
-- simula estabilidade/attitude,
-- retorna payload JSON consolidado.
+- loads scenario YAML,
+- computes drag,
+- computes opening loads,
+- computes trajectory,
+- computes stability/attitude outputs,
+- returns a consolidated JSON report.
 
-### Exemplo: `campaign`
+### `campaign`
 
-- faz variações Monte Carlo com seeds,
-- executa física por amostra,
-- agrega p50/p95, probabilidade de risco e warnings.
+- executes seed-based Monte Carlo sampling,
+- computes mission risk aggregates (p50/p95 and risk probabilities),
+- emits warnings for high-risk envelopes.
 
-### Exemplo: `optimize`
+### `optimize`
 
-- executa GA com população/gerações do cenário,
-- aplica seleção por torneio, crossover e mutação,
-- filtra factibilidade,
-- retorna melhores candidatos + frente de Pareto não-dominada.
+- executes GA operators (selection/crossover/mutation/elitism),
+- applies feasibility constraints,
+- emits feasible candidate set and non-dominated Pareto front.
 
-### Exemplo: `release-signoff`
+### `release-signoff`
 
-- agrega quality/sonar/física/performance/reprodutibilidade,
-- gera checklist go/no-go,
-- escreve artefato final JSON de decisão.
+- aggregates quality, Sonar, physics, performance, and reproducibility gates,
+- emits machine-readable go/no-go package.
 
 ---
 
-## 9) Artefatos gerados
+## 8) Generated artifacts
 
-- `coverage.xml` (cobertura para Sonar)
+- `coverage.xml`
 - `data/release_candidate_validation_baseline.json`
 - `data/release_candidate_signoff.json`
-- `data/verification/feature_verification_summary.json`
+- optional verification outputs under `data/verification/`
 
 ---
 
-## 10) Critério de pronto para release
+## 9) Release readiness criteria
 
-Projeto está pronto para release quando:
+Release is ready only when:
 
-- `make docker-quality` passa,
-- `make docker-sonar-scan` passa,
-- `make docker-release-signoff` retorna `all_passed=true`.
+- `docker-quality` passes,
+- `docker-sonar-scan` passes,
+- `release-signoff` returns `all_passed=true`.
 
-Esse estado é exatamente o que o pipeline consolidado `docker-release-candidate-auto` valida.
+---
+
+## 10) Optional local execution (debug only)
+
+If needed:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[dev]
+python -m simulator.cli run --scenario scenarios/baseline.yaml
+```
+
+This path is not the official approval path.

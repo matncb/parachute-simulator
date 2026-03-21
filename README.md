@@ -1,115 +1,98 @@
 # Parachute Recovery Simulator
 
-Simulador físico para sistemas de recuperação por paraquedas, com foco em:
+Physics-oriented parachute recovery simulator with:
 
-1. estimativa de `Cd` (multi-fidelidade),
-2. cargas de abertura e confiabilidade de linhas,
-3. trajetória/deriva sob incerteza,
-4. otimização de configuração com restrições,
-5. pipeline de validação e release candidate com gates obrigatórios.
+1. multi-fidelity drag modeling (`Cd`),
+2. opening-load and line reliability estimation,
+3. descent trajectory and drift under uncertainty,
+4. constrained optimization with Pareto output,
+5. release-candidate approval gates (quality, Sonar, physics, performance, reproducibility).
 
-## Status do projeto
+## Execution policy
 
-- Implementação concluída até Sprint 21.
-- Pipeline consolidado de release candidate implementado.
-- Qualidade Docker validada (`ruff`, `mypy`, `pytest`, cobertura).
-- Sonar é gate obrigatório e depende de `SONAR_TOKEN` no ambiente para execução local.
+This repository is **Docker-first** by design. All official approval flows are expected to run in Docker.
 
-## Instalação
+Local Python execution is supported only for development/debug convenience.
 
-### Opção A: execução local (Python 3.11+)
+## Current status
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .[dev]
-```
+- Implemented through Sprint 21.
+- Consolidated release-candidate pipeline is available.
+- Docker quality and Sonar pipeline are automated.
 
-### Opção B: execução via Docker (recomendada)
+## Quick start (Docker-first)
 
 ```bash
 docker compose build
+make sonar-bootstrap-local
+make docker-release-candidate-auto
 ```
 
-## Uso rápido (CLI)
+This runs the full approval path:
 
-Exemplo base:
+1. Docker quality (`ruff`, `mypy`, `pytest`, coverage),
+2. Sonar scan + quality gate,
+3. release baseline freeze,
+4. consolidated release sign-off package.
 
-```bash
-python -m simulator.cli run --scenario scenarios/baseline.yaml
-```
-
-Comandos principais:
-
-- `cd`, `load`, `trajectory`, `stability`, `attitude`
-- `campaign`, `optimize`, `pareto`
-- `native-benchmark`, `native-campaign-benchmark`
-- `high-fidelity-validate`, `monotonic-validate`, `drift-audit`
-- `performance-budget`, `memory-budget`, `numerical-stability-validate`
-- `determinism-validate`, `environment-fingerprint`
-- `release-freeze-baseline`, `release-signoff`
-
-## Make targets úteis
+## Core Docker commands
 
 ```bash
 make docker-quality
+make docker-sonar-scan
 make docker-release-freeze-baseline
 make docker-release-signoff
+make docker-release-candidate-auto
 ```
 
-Pipeline consolidado RC:
+## Main CLI capabilities
 
-```bash
-SONAR_TOKEN=<token> make docker-release-candidate-auto
-```
+- Core physics: `run`, `cd`, `load`, `trajectory`, `stability`, `attitude`, `line-reliability`
+- Mission campaign: `campaign`
+- Optimization: `optimize`, `pareto`
+- Native kernels: `native-benchmark`, `native-campaign-benchmark`
+- Validation and hardening:
+	- `high-fidelity-validate`, `monotonic-validate`, `drift-baseline-update`, `drift-audit`
+	- `performance-budget`, `memory-budget`, `numerical-stability-validate`
+	- `determinism-validate`, `environment-fingerprint`
+- Release candidate: `release-freeze-baseline`, `release-signoff`
+- Geometry/coupling: `mesh-generate`, `cfd-fsi-export`
 
-Ou com script:
+## Optimization method
 
-```bash
-SONAR_TOKEN=<token> ./scripts/run_release_candidate.sh
-```
+The optimizer currently uses an explicit genetic algorithm workflow in `src/simulator/optimization.py`:
 
-## Como o projeto funciona
-
-- `src/simulator/physics.py`: modelos físicos (`Cd`, abertura, trajetória, estabilidade).
-- `src/simulator/campaign.py`: campanha Monte Carlo de missão.
-- `src/simulator/native_kernel.py`: kernels C++ para hotspots com benchmark/equivalência.
-- `src/simulator/optimization.py`: otimização multiobjetivo com Pareto.
-- `src/simulator/quality_gates.py`: gates de cobertura, performance, memória, estabilidade numérica, determinismo e fingerprint.
-- `src/simulator/release_candidate.py`: consolidação de sign-off técnico de release.
-
-## Otimização
-
-O módulo de otimização usa algoritmo genético com:
-
-- população e gerações parametrizadas em cenário,
-- seleção por torneio,
+- population + generations from scenario config,
+- tournament selection,
 - crossover,
-- mutação,
-- filtros de factibilidade e frente de Pareto não-dominada.
+- mutation,
+- elitism,
+- feasibility filtering,
+- non-dominated Pareto extraction.
 
-## Estrutura do repositório
+## Repository layout
 
 ```text
-src/simulator/      código-fonte principal
-tests/              testes unitários/físicos/e2e/regressão
-scenarios/          cenários YAML
-data/               benchmarks e artefatos de baseline/signoff
-native/             kernels C++
-docs/               documentação técnica
-scripts/            automações operacionais
+src/simulator/      core implementation
+tests/              unit, physics, e2e, regression tests
+scenarios/          YAML scenarios
+data/               benchmark data and release artifacts
+native/             C++ kernels
+docs/               technical documentation
+scripts/            operational automation scripts
 ```
 
-## Documentação
+## Documentation index
 
-- Visão geral: [docs/README.md](docs/README.md)
-- Runbook completo: [docs/RUNBOOK.md](docs/RUNBOOK.md)
-- Auditoria funcional: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
-- Estado e prontidão: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
-- Checklist de release: [docs/planning/RELEASE_CANDIDATE_CHECKLIST.md](docs/planning/RELEASE_CANDIDATE_CHECKLIST.md)
-- Referência mestre: [MAIN.md](MAIN.md)
+- Overview: [docs/README.md](docs/README.md)
+- Full runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
+- Feature audit: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
+- Project status/readiness: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+- RC checklist: [docs/planning/RELEASE_CANDIDATE_CHECKLIST.md](docs/planning/RELEASE_CANDIDATE_CHECKLIST.md)
+- Master technical reference: [MAIN.md](MAIN.md)
+- Data provenance: [data/README.md](data/README.md)
 
-## Limitações e pré-requisitos de release
+## Notes about Sonar
 
-- O Sonar não roda sem `SONAR_TOKEN`.
-- Sem esse token, você ainda consegue validar localmente toda a parte técnica não-Sonar via `make docker-quality` e comandos de sign-off.
+- `make sonar-bootstrap-local` creates a local token automatically and writes it to `.sonar.env`.
+- `make docker-sonar-scan` reads token from `SONAR_TOKEN` or `.sonar.env`.

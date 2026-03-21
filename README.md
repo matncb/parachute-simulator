@@ -42,6 +42,29 @@ This runs the full approval path:
 3. release baseline freeze,
 4. consolidated release sign-off package.
 
+## Daily use (practical)
+
+1. Choose or create a scenario YAML under `scenarios/`.
+2. Run one or more CLI commands with `--scenario`.
+3. Inspect JSON output (stdout or `--output` files).
+
+Example daily loop:
+
+```bash
+cp scenarios/baseline.yaml scenarios/my_mission.yaml
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/my_mission.yaml
+docker compose run --rm sim-core python -m simulator.cli campaign --scenario scenarios/my_mission.yaml --seeds 16 --output data/my_campaign.json
+docker compose run --rm sim-core python -m simulator.cli optimize --scenario scenarios/my_mission.yaml
+```
+
+If you are unsure about a command:
+
+```bash
+python -m simulator.cli help
+python -m simulator.cli help run
+python -m simulator.cli help campaign
+```
+
 For detailed practical usage examples, see:
 
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
@@ -97,6 +120,7 @@ scripts/            operational automation scripts
 
 - Overview: [docs/README.md](docs/README.md)
 - Detailed usage guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+- Scenario input reference: [docs/SCENARIO_REFERENCE.md](docs/SCENARIO_REFERENCE.md)
 - Full runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
 - Feature audit: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
 - Project status/readiness: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)

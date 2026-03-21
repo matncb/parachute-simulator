@@ -48,9 +48,59 @@ def _to_json(payload: Any) -> str:
     return json.dumps(payload, indent=2)
 
 
+COMMAND_HELP: dict[str, str] = {
+    "run": "Run the full simulation pipeline and output a consolidated report.",
+    "cd": "Estimate drag coefficient report for the given scenario.",
+    "load": "Compute opening-load and line-load metrics.",
+    "trajectory": "Compute descent trajectory metrics.",
+    "stability": "Compute canopy stability metrics.",
+    "attitude": "Compute attitude dynamics report from trajectory state.",
+    "line-reliability": "Compute line reliability and fatigue-related load metrics.",
+    "campaign": "Run mission Monte Carlo campaign and aggregate risk summary.",
+    "native-benchmark": "Run opening-load native C++ benchmark and equivalence report.",
+    "native-campaign-benchmark": "Run campaign native C++ benchmark and equivalence report.",
+    "high-fidelity-validate": "Run high-fidelity validation checks.",
+    "monotonic-validate": "Run monotonic trend hardening checks.",
+    "drift-audit": "Audit drift versus a validation baseline file.",
+    "drift-baseline-update": "Write/update validation baseline metrics.",
+    "performance-budget": "Run CLI runtime budget gate.",
+    "memory-budget": "Run memory usage budget gate.",
+    "numerical-stability-validate": "Run extreme-envelope numerical stability gate.",
+    "determinism-validate": "Run deterministic replay gate.",
+    "environment-fingerprint": "Generate environment fingerprint report.",
+    "release-freeze-baseline": "Freeze release-candidate validation baseline.",
+    "release-signoff": "Generate consolidated release sign-off package.",
+    "branch-coverage-gate": "Run branch coverage gate from coverage.xml.",
+    "library-requalify": "Run periodic library requalification workflow.",
+    "optimize": "Run constrained genetic optimization and return feasible candidates.",
+    "pareto": "Run optimization and return Pareto front only.",
+    "cd-benchmark": "Compute RMSE against drag benchmark data.",
+    "load-benchmark": "Compute RMSE against opening-load benchmark data.",
+    "mesh-generate": "Generate procedural canopy mesh OBJ.",
+    "cfd-fsi-export": "Generate mesh and CFD/FSI exchange payload.",
+    "help": "Show command help (global or per command).",
+}
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="parachute-simulator")
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(
+        prog="parachute-simulator",
+        description=(
+            "Parachute Recovery Simulator CLI (Docker-first operational workflow)."
+        ),
+        epilog=(
+            "Examples:\n"
+            "  python -m simulator.cli help\n"
+            "  python -m simulator.cli help run\n"
+            "  python -m simulator.cli run --scenario scenarios/baseline.yaml\n"
+            "  python -m simulator.cli campaign --scenario scenarios/baseline.yaml "
+            "--seeds 16 --output data/campaign.json"
+        ),
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    command_parsers: dict[str, argparse.ArgumentParser] = {}
 
     for cmd in [
         "run",
@@ -82,8 +132,23 @@ def main() -> None:
         "load-benchmark",
         "mesh-generate",
         "cfd-fsi-export",
+        "help",
     ]:
-        command_parser = subparsers.add_parser(cmd)
+        command_parser = subparsers.add_parser(
+            cmd,
+            help=COMMAND_HELP[cmd],
+            description=COMMAND_HELP[cmd],
+        )
+        command_parsers[cmd] = command_parser
+
+        if cmd == "help":
+            command_parser.add_argument(
+                "topic",
+                nargs="?",
+                help="Optional command name to show detailed help for.",
+            )
+            continue
+
         if cmd not in {
             "cd-benchmark",
             "load-benchmark",
@@ -105,54 +170,161 @@ def main() -> None:
             "mesh-generate",
             "cfd-fsi-export",
         }:
-            command_parser.add_argument("--scenario", required=True)
+            command_parser.add_argument(
+                "--scenario",
+                required=True,
+                help="Path to scenario YAML file (example: scenarios/baseline.yaml).",
+            )
             command_parser.add_argument(
                 "--cd-model",
                 choices=["auto", "l0", "l1", "l2"],
                 default="auto",
+                help="Drag model level selection (default: auto).",
             )
         if cmd == "mesh-generate":
-            command_parser.add_argument("--scenario", required=True)
-            command_parser.add_argument("--output", required=True)
-            command_parser.add_argument("--radial-segments", type=int, default=24)
-            command_parser.add_argument("--circum-segments", type=int, default=48)
+            command_parser.add_argument(
+                "--scenario",
+                required=True,
+                help="Path to scenario YAML file.",
+            )
+            command_parser.add_argument(
+                "--output",
+                required=True,
+                help="Output OBJ path for generated mesh.",
+            )
+            command_parser.add_argument(
+                "--radial-segments",
+                type=int,
+                default=24,
+                help="Radial mesh resolution.",
+            )
+            command_parser.add_argument(
+                "--circum-segments",
+                type=int,
+                default=48,
+                help="Circumferential mesh resolution.",
+            )
         if cmd == "cfd-fsi-export":
-            command_parser.add_argument("--scenario", required=True)
-            command_parser.add_argument("--mesh-output", required=True)
-            command_parser.add_argument("--exchange-output", required=True)
-            command_parser.add_argument("--radial-segments", type=int, default=24)
-            command_parser.add_argument("--circum-segments", type=int, default=48)
+            command_parser.add_argument(
+                "--scenario",
+                required=True,
+                help="Path to scenario YAML file.",
+            )
+            command_parser.add_argument(
+                "--mesh-output",
+                required=True,
+                help="Output OBJ path for generated mesh.",
+            )
+            command_parser.add_argument(
+                "--exchange-output",
+                required=True,
+                help="Output JSON path for CFD/FSI exchange payload.",
+            )
+            command_parser.add_argument(
+                "--radial-segments",
+                type=int,
+                default=24,
+                help="Radial mesh resolution.",
+            )
+            command_parser.add_argument(
+                "--circum-segments",
+                type=int,
+                default=48,
+                help="Circumferential mesh resolution.",
+            )
             command_parser.add_argument(
                 "--cd-model",
                 choices=["auto", "l0", "l1", "l2"],
                 default="auto",
+                help="Drag model level selection (default: auto).",
             )
         if cmd == "native-benchmark":
-            command_parser.add_argument("--samples", type=int, default=24)
+            command_parser.add_argument(
+                "--samples",
+                type=int,
+                default=24,
+                help="Number of benchmark samples (minimum internally enforced).",
+            )
         if cmd == "native-campaign-benchmark":
-            command_parser.add_argument("--samples", type=int, default=20000)
+            command_parser.add_argument(
+                "--samples",
+                type=int,
+                default=20000,
+                help="Number of benchmark samples (minimum internally enforced).",
+            )
         if cmd == "campaign":
-            command_parser.add_argument("--seeds", type=int, default=16)
-            command_parser.add_argument("--output", required=False)
+            command_parser.add_argument(
+                "--seeds",
+                type=int,
+                default=16,
+                help="Number of campaign seeds to evaluate.",
+            )
+            command_parser.add_argument(
+                "--output",
+                required=False,
+                help="Optional JSON output file path for campaign report.",
+            )
         if cmd == "drift-audit":
-            command_parser.add_argument("--baseline", required=False)
-            command_parser.add_argument("--threshold-pct", type=float, default=8.0)
+            command_parser.add_argument(
+                "--baseline",
+                required=False,
+                help="Optional baseline JSON path (defaults to data/validation_baseline.json).",
+            )
+            command_parser.add_argument(
+                "--threshold-pct",
+                type=float,
+                default=8.0,
+                help="Allowed absolute drift percentage threshold.",
+            )
         if cmd == "drift-baseline-update":
-            command_parser.add_argument("--output", required=False)
+            command_parser.add_argument(
+                "--output",
+                required=False,
+                help="Optional output path for baseline JSON.",
+            )
         if cmd == "branch-coverage-gate":
-            command_parser.add_argument("--coverage-xml", default="coverage.xml")
+            command_parser.add_argument(
+                "--coverage-xml",
+                default="coverage.xml",
+                help="Path to coverage XML file.",
+            )
         if cmd == "release-freeze-baseline":
-            command_parser.add_argument("--output", required=False)
+            command_parser.add_argument(
+                "--output",
+                required=False,
+                help="Optional output path for release baseline JSON.",
+            )
         if cmd == "release-signoff":
-            command_parser.add_argument("--baseline", required=False)
-            command_parser.add_argument("--output", required=False)
+            command_parser.add_argument(
+                "--baseline",
+                required=False,
+                help="Optional frozen baseline path for signoff audit.",
+            )
+            command_parser.add_argument(
+                "--output",
+                required=False,
+                help="Optional output path for signoff JSON.",
+            )
             command_parser.add_argument(
                 "--sonar-status",
                 choices=["passed", "failed", "unknown"],
                 default="unknown",
+                help="Sonar quality gate status to be embedded in signoff package.",
             )
 
     args = parser.parse_args()
+    if args.command == "help":
+        topic = getattr(args, "topic", None)
+        if topic is None:
+            parser.print_help()
+            return
+
+        topic_parser = command_parsers.get(topic)
+        if topic_parser is None:
+            parser.error(f"Unknown help topic '{topic}'.")
+        topic_parser.print_help()
+        return
+
     if args.command == "cd-benchmark":
         benchmark_payload = {
             "rmse_l0": cd_benchmark_rmse("l0"),

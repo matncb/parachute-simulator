@@ -18,6 +18,7 @@
 - [PROJECT_STATUS.md](PROJECT_STATUS.md) - current status, delivered features, and readiness
 - [RUNBOOK.md](RUNBOOK.md) - complete operational runbook (Docker-first)
 - [USER_GUIDE.md](USER_GUIDE.md) - practical step-by-step usage examples
+- [SCENARIO_REFERENCE.md](SCENARIO_REFERENCE.md) - input schema and where to specify parameters
 - [FEATURE_AUDIT.md](FEATURE_AUDIT.md) - implementation matrix and verification evidence
 - [references/knacke.pdf](references/knacke.pdf) - primary reference document
 - [../data/README.md](../data/README.md) - benchmark and artifact provenance

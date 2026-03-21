@@ -22,6 +22,24 @@ Use this mode only if you are editing code.
 
 ## 2. Use Mode (Docker-only) — step by step
 
+## What you must specify (and where)
+
+To run the simulator, the required input is a **scenario YAML file**.
+
+Where you specify it:
+
+- in `scenarios/*.yaml` files,
+- passed through `--scenario` argument in command line.
+
+Examples:
+
+- `--scenario scenarios/baseline.yaml`
+- `--scenario scenarios/my_mission.yaml`
+
+Scenario field reference:
+
+- `docs/SCENARIO_REFERENCE.md`
+
 ## Step 1 — Build containers
 
 ```bash
@@ -69,6 +87,32 @@ Release-ready means:
 ## 3. Practical command examples (Use Mode)
 
 All commands below run inside Docker.
+
+## Quick day-to-day recipes
+
+### Recipe A — "I want a full simulation report"
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml
+```
+
+### Recipe B — "I want mission risk summary"
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli campaign --scenario scenarios/baseline.yaml --seeds 16 --output data/campaign_report.json
+```
+
+### Recipe C — "I want optimized design candidates"
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli optimize --scenario scenarios/baseline.yaml
+```
+
+### Recipe D — "I want release decision (go/no-go)"
+
+```bash
+make docker-release-candidate-auto
+```
 
 ## Core physics summary
 

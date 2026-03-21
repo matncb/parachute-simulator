@@ -1,6 +1,50 @@
 import json
 
+import pytest
+
 from simulator import cli
+
+
+def test_cli_help_global(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "help",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    assert "Parachute Recovery Simulator CLI" in output
+    assert "Examples:" in output
+
+
+def test_cli_help_for_specific_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "help",
+            "run",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    assert "Run the full simulation pipeline" in output
+    assert "--scenario" in output
+
+
+def test_cli_help_unknown_topic_exits(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "help",
+            "unknown-command",
+        ],
+    )
+    with pytest.raises(SystemExit):
+        cli.main()
 
 
 def test_cli_main_run_command(monkeypatch, capsys) -> None:

@@ -39,6 +39,7 @@
 - [SPRINT_16_SUMMARY.md](SPRINT_16_SUMMARY.md) - high-fidelity validation expansion and periodic library requalification workflow
 - [SPRINT_17_SUMMARY.md](SPRINT_17_SUMMARY.md) - monotonic physics hardening and baseline drift audit gates
 - [SPRINT_18_SUMMARY.md](SPRINT_18_SUMMARY.md) - branch coverage gate and explicit CLI performance budgets
+- [SPRINT_19_SUMMARY.md](SPRINT_19_SUMMARY.md) - memory budget gate and extreme-envelope numerical stability validation
 
 ---
 
@@ -63,3 +64,4 @@
 - Sprint 16: completed
 - Sprint 17: completed
 - Sprint 18: completed
+- Sprint 19: completed

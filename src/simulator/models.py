@@ -304,6 +304,31 @@ class BranchCoverageGateReport(BaseModel):
     warnings: list[str]
 
 
+class MemoryBudgetItemReport(BaseModel):
+    check_name: str
+    peak_memory_mb: float
+    threshold_mb: float
+    passed: bool
+
+
+class MemoryBudgetGateReport(BaseModel):
+    checks: list[MemoryBudgetItemReport]
+    all_passed: bool
+
+
+class NumericalStabilityItemReport(BaseModel):
+    scenario_name: str
+    all_finite: bool
+    within_bounds: bool
+    passed: bool
+    warnings: list[str]
+
+
+class NumericalStabilityGateReport(BaseModel):
+    checks: list[NumericalStabilityItemReport]
+    all_passed: bool
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

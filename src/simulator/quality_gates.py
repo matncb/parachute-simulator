@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import math
 import time
+import tracemalloc
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path
@@ -11,14 +13,21 @@ from simulator.models import (
     BranchCoverageItemReport,
     CliPerformanceBudgetReport,
     CommandBudgetReport,
+    MemoryBudgetGateReport,
+    MemoryBudgetItemReport,
+    NumericalStabilityGateReport,
+    NumericalStabilityItemReport,
+    SimulationScenario,
 )
 from simulator.physics import estimate_cd_sprint1, simulate_opening_load, simulate_trajectory
 from simulator.scenario import load_scenario
 from simulator.validation import run_high_fidelity_validation
 
+BASELINE_SCENARIO_FILE = "baseline.yaml"
+
 
 def run_cli_performance_budget() -> CliPerformanceBudgetReport:
-    scenario_path = Path(__file__).resolve().parents[2] / "scenarios" / "baseline.yaml"
+    scenario_path = Path(__file__).resolve().parents[2] / "scenarios" / BASELINE_SCENARIO_FILE
     scenario = load_scenario(str(scenario_path))
 
     checks: list[tuple[str, float, Callable[[], object]]] = [
@@ -116,4 +125,173 @@ def run_branch_coverage_gate(
         checks=checks,
         all_passed=all_passed,
         warnings=warnings,
+    )
+
+
+def _measure_peak_memory_mb(run_action: Callable[[], object]) -> float:
+    tracemalloc.start()
+    run_action()
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return peak / (1024.0 * 1024.0)
+
+
+def run_memory_budget_gate() -> MemoryBudgetGateReport:
+    scenario_path = Path(__file__).resolve().parents[2] / "scenarios" / BASELINE_SCENARIO_FILE
+    scenario = load_scenario(str(scenario_path))
+
+    checks: list[tuple[str, float, Callable[[], object]]] = [
+        ("cd", 8.0, lambda: estimate_cd_sprint1(scenario, model_preference="l2")),
+        (
+            "load",
+            12.0,
+            lambda: simulate_opening_load(
+                scenario,
+                estimate_cd_sprint1(scenario, model_preference="l2"),
+            ),
+        ),
+        (
+            "trajectory",
+            12.0,
+            lambda: simulate_trajectory(
+                scenario,
+                estimate_cd_sprint1(scenario, model_preference="l2"),
+            ),
+        ),
+        ("campaign", 24.0, lambda: run_mission_campaign(scenario, seeds_evaluated=16)),
+        ("high-fidelity-validate", 28.0, run_high_fidelity_validation),
+    ]
+
+    reports: list[MemoryBudgetItemReport] = []
+    for check_name, threshold_mb, run_action in checks:
+        peak_mb = _measure_peak_memory_mb(run_action)
+        reports.append(
+            MemoryBudgetItemReport(
+                check_name=check_name,
+                peak_memory_mb=peak_mb,
+                threshold_mb=threshold_mb,
+                passed=peak_mb <= threshold_mb,
+            )
+        )
+
+    return MemoryBudgetGateReport(
+        checks=reports,
+        all_passed=all(item.passed for item in reports),
+    )
+
+
+def run_numerical_stability_gate() -> NumericalStabilityGateReport:
+    baseline_path = Path(__file__).resolve().parents[2] / "scenarios" / BASELINE_SCENARIO_FILE
+    base = load_scenario(str(baseline_path))
+
+    envelopes: list[tuple[str, Callable[[], tuple[float, float, float, float]]]] = [
+        (
+            "high_velocity_low_density",
+            lambda: _run_extreme_case(
+                base,
+                altitude_m=2500.0,
+                deploy_velocity_m_s=55.0,
+                wind_speed_m_s=18.0,
+                gust_std_m_s=6.0,
+            ),
+        ),
+        (
+            "low_velocity_high_density",
+            lambda: _run_extreme_case(
+                base,
+                altitude_m=20.0,
+                deploy_velocity_m_s=4.0,
+                wind_speed_m_s=0.8,
+                gust_std_m_s=0.2,
+            ),
+        ),
+        (
+            "thermal_extreme_hot",
+            lambda: _run_extreme_case(
+                base,
+                altitude_m=700.0,
+                deploy_velocity_m_s=32.0,
+                wind_speed_m_s=9.0,
+                gust_std_m_s=3.5,
+                temperature_k=328.0,
+            ),
+        ),
+        (
+            "thermal_extreme_cold",
+            lambda: _run_extreme_case(
+                base,
+                altitude_m=1100.0,
+                deploy_velocity_m_s=29.0,
+                wind_speed_m_s=7.5,
+                gust_std_m_s=3.0,
+                temperature_k=248.0,
+            ),
+        ),
+    ]
+
+    reports: list[NumericalStabilityItemReport] = []
+    for scenario_name, run_action in envelopes:
+        values = run_action()
+        all_finite = all(math.isfinite(item) for item in values)
+        within_bounds = all(
+            [
+                values[0] > 0.0,
+                values[0] < 3.5,
+                values[1] > 0.0,
+                values[1] < 2_000_000.0,
+                values[2] > 0.0,
+                values[2] < 5_000.0,
+                values[3] > 0.0,
+                values[3] < 10_000.0,
+            ]
+        )
+        warnings: list[str] = []
+        if not all_finite:
+            warnings.append("Non-finite values (NaN/inf) detected.")
+        if not within_bounds:
+            warnings.append("At least one critical output is outside safety envelope bounds.")
+
+        reports.append(
+            NumericalStabilityItemReport(
+                scenario_name=scenario_name,
+                all_finite=all_finite,
+                within_bounds=within_bounds,
+                passed=all_finite and within_bounds,
+                warnings=warnings,
+            )
+        )
+
+    return NumericalStabilityGateReport(
+        checks=reports,
+        all_passed=all(item.passed for item in reports),
+    )
+
+
+def _run_extreme_case(
+    base: SimulationScenario,
+    *,
+    altitude_m: float,
+    deploy_velocity_m_s: float,
+    wind_speed_m_s: float,
+    gust_std_m_s: float,
+    temperature_k: float | None = None,
+) -> tuple[float, float, float, float]:
+    trial = base.model_copy(deep=True)
+    trial.environment.altitude_m = altitude_m
+    trial.environment.air_density_kg_m3 = None
+    trial.environment.wind_speed_m_s = wind_speed_m_s
+    trial.environment.wind_gust_std_m_s = gust_std_m_s
+    trial.deployment.deploy_velocity_m_s = deploy_velocity_m_s
+    if temperature_k is not None:
+        trial.environment.temperature_k = temperature_k
+
+    cd = estimate_cd_sprint1(trial, model_preference="l2")
+    loads = simulate_opening_load(trial, cd)
+    trajectory = simulate_trajectory(trial, cd)
+
+    return (
+        cd.cd,
+        loads.peak_total_load_n,
+        trajectory.terminal_velocity_m_s,
+        trajectory.drift_distance_p90_m,
     )

@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-branch-coverage-gate docker-library-requalify
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-memory-budget docker-numerical-stability-validate docker-branch-coverage-gate docker-library-requalify
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -60,6 +60,12 @@ docker-drift-baseline-update:
 
 docker-performance-budget:
 	docker compose run --rm sim-core python -m simulator.cli performance-budget
+
+docker-memory-budget:
+	docker compose run --rm sim-core python -m simulator.cli memory-budget
+
+docker-numerical-stability-validate:
+	docker compose run --rm sim-core python -m simulator.cli numerical-stability-validate
 
 docker-branch-coverage-gate:
 	docker compose run --rm sim-core python -m simulator.cli branch-coverage-gate --coverage-xml coverage.xml

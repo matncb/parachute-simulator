@@ -49,3 +49,23 @@ Status: completed in Sprint 17 implementation.
 - Add Docker workflow to run both gates as release checks.
 
 Status: completed in Sprint 18 implementation.
+
+## Sprint 19 — Memory + Numerical Stability Gates
+
+- Add memory budget checks for representative command paths.
+- Add extreme-envelope numerical stability checks (no NaN/inf, bounded outputs).
+- Add release-blocking CLI + Docker workflow for memory/stability gates.
+
+Status: completed in Sprint 19 implementation.
+
+## Sprint 20 — Reproducibility and Determinism Hardening
+
+- Add deterministic replay checks for campaign and benchmark flows.
+- Add environment fingerprint report (Python, deps, container image) for artifact traceability.
+- Enforce deterministic drift tolerance gates in CI.
+
+## Sprint 21 — Release Candidate Consolidation
+
+- Consolidate all mandatory gates into a single release-candidate pipeline.
+- Freeze validation baselines and document go/no-go checklist.
+- Produce final technical sign-off package (quality, Sonar, physics, performance, reproducibility).

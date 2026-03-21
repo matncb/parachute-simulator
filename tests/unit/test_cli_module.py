@@ -240,23 +240,23 @@ def test_cli_main_drift_baseline_update_and_audit_commands(monkeypatch, capsys, 
 
 
 def test_cli_main_performance_budget_command(monkeypatch, capsys) -> None:
-        monkeypatch.setattr(
-                "sys.argv",
-                [
-                        "parachute-simulator",
-                        "performance-budget",
-                ],
-        )
-        cli.main()
-        output = capsys.readouterr().out
-        payload = json.loads(output)
-        assert isinstance(payload["checks"], list)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "performance-budget",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert isinstance(payload["checks"], list)
 
 
 def test_cli_main_branch_coverage_gate_command(monkeypatch, capsys, tmp_path) -> None:
-        coverage_xml = tmp_path / "coverage.xml"
-        coverage_xml.write_text(
-                """
+    coverage_xml = tmp_path / "coverage.xml"
+    coverage_xml.write_text(
+        """
 <coverage>
     <packages>
         <package>
@@ -268,20 +268,48 @@ def test_cli_main_branch_coverage_gate_command(monkeypatch, capsys, tmp_path) ->
         </package>
     </packages>
 </coverage>
-                """.strip(),
-                encoding="utf-8",
-        )
+        """.strip(),
+        encoding="utf-8",
+    )
 
-        monkeypatch.setattr(
-                "sys.argv",
-                [
-                        "parachute-simulator",
-                        "branch-coverage-gate",
-                        "--coverage-xml",
-                        str(coverage_xml),
-                ],
-        )
-        cli.main()
-        output = capsys.readouterr().out
-        payload = json.loads(output)
-        assert payload["all_passed"] in {True, False}
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "branch-coverage-gate",
+            "--coverage-xml",
+            str(coverage_xml),
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["all_passed"] in {True, False}
+
+
+def test_cli_main_memory_budget_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "memory-budget",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert isinstance(payload["checks"], list)
+
+
+def test_cli_main_numerical_stability_validate_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "numerical-stability-validate",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert isinstance(payload["checks"], list)

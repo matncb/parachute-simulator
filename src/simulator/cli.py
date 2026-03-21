@@ -20,7 +20,12 @@ from simulator.physics import (
     simulate_trajectory,
 )
 from simulator.pipeline import run_pipeline
-from simulator.quality_gates import run_branch_coverage_gate, run_cli_performance_budget
+from simulator.quality_gates import (
+    run_branch_coverage_gate,
+    run_cli_performance_budget,
+    run_memory_budget_gate,
+    run_numerical_stability_gate,
+)
 from simulator.scenario import load_scenario
 from simulator.validation import (
     run_drift_audit,
@@ -57,6 +62,8 @@ def main() -> None:
         "drift-audit",
         "drift-baseline-update",
         "performance-budget",
+        "memory-budget",
+        "numerical-stability-validate",
         "branch-coverage-gate",
         "library-requalify",
         "optimize",
@@ -77,6 +84,8 @@ def main() -> None:
             "drift-audit",
             "drift-baseline-update",
             "performance-budget",
+            "memory-budget",
+            "numerical-stability-validate",
             "branch-coverage-gate",
             "library-requalify",
             "mesh-generate",
@@ -170,6 +179,14 @@ def main() -> None:
 
     if args.command == "performance-budget":
         print(_to_json(run_cli_performance_budget()))
+        return
+
+    if args.command == "memory-budget":
+        print(_to_json(run_memory_budget_gate()))
+        return
+
+    if args.command == "numerical-stability-validate":
+        print(_to_json(run_numerical_stability_gate()))
         return
 
     if args.command == "branch-coverage-gate":

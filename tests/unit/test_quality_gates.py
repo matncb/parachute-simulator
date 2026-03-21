@@ -1,4 +1,8 @@
-from simulator.quality_gates import run_branch_coverage_gate
+from simulator.quality_gates import (
+    run_branch_coverage_gate,
+    run_memory_budget_gate,
+    run_numerical_stability_gate,
+)
 
 
 def test_branch_coverage_gate_passes_with_sufficient_branch_rate(tmp_path) -> None:
@@ -44,3 +48,14 @@ def test_branch_coverage_gate_fails_when_file_missing(tmp_path) -> None:
     report = run_branch_coverage_gate(str(coverage_xml))
     assert not report.all_passed
     assert report.warnings
+
+
+def test_memory_budget_gate_has_checks() -> None:
+    report = run_memory_budget_gate()
+    assert isinstance(report.checks, list)
+    assert len(report.checks) >= 4
+
+
+def test_numerical_stability_gate_passes_extreme_envelope() -> None:
+    report = run_numerical_stability_gate()
+    assert report.all_passed

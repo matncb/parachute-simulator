@@ -64,6 +64,8 @@ Status: completed in Sprint 19 implementation.
 - Add environment fingerprint report (Python, deps, container image) for artifact traceability.
 - Enforce deterministic drift tolerance gates in CI.
 
+Status: implemented in Sprint 20; pending Sonar scan execution with SONAR_TOKEN.
+
 ## Sprint 21 — Release Candidate Consolidation
 
 - Consolidate all mandatory gates into a single release-candidate pipeline.

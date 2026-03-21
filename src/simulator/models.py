@@ -329,6 +329,31 @@ class NumericalStabilityGateReport(BaseModel):
     all_passed: bool
 
 
+class DeterminismItemReport(BaseModel):
+    check_name: str
+    max_relative_drift: float
+    tolerance: float
+    passed: bool
+    warnings: list[str]
+
+
+class DeterminismGateReport(BaseModel):
+    checks: list[DeterminismItemReport]
+    all_passed: bool
+
+
+class EnvironmentFingerprintReport(BaseModel):
+    generated_at_utc: str
+    python_version: str
+    python_executable: str
+    python_implementation: str
+    platform: str
+    machine: str
+    container_runtime: str
+    container_image: str
+    dependencies: dict[str, str]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

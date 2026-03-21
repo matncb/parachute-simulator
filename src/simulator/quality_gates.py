@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import datetime
 import math
+import os
+import platform
+import sys
 import time
 import tracemalloc
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from simulator.campaign import run_mission_campaign
@@ -13,17 +18,135 @@ from simulator.models import (
     BranchCoverageItemReport,
     CliPerformanceBudgetReport,
     CommandBudgetReport,
+    DeterminismGateReport,
+    DeterminismItemReport,
+    EnvironmentFingerprintReport,
     MemoryBudgetGateReport,
     MemoryBudgetItemReport,
     NumericalStabilityGateReport,
     NumericalStabilityItemReport,
     SimulationScenario,
 )
+from simulator.native_kernel import run_native_campaign_benchmark, run_native_kernel_benchmark
 from simulator.physics import estimate_cd_sprint1, simulate_opening_load, simulate_trajectory
 from simulator.scenario import load_scenario
 from simulator.validation import run_high_fidelity_validation
 
 BASELINE_SCENARIO_FILE = "baseline.yaml"
+
+
+def _relative_drift(current: float, replay: float) -> float:
+    denominator = max(1e-12, abs(current))
+    return abs(replay - current) / denominator
+
+
+def run_environment_fingerprint_report() -> EnvironmentFingerprintReport:
+    required_dependencies = [
+        "parachute-simulator",
+        "pydantic",
+        "PyYAML",
+        "pytest",
+        "mypy",
+        "ruff",
+    ]
+    dependency_versions: dict[str, str] = {}
+    for dependency in required_dependencies:
+        try:
+            dependency_versions[dependency] = version(dependency)
+        except PackageNotFoundError:
+            dependency_versions[dependency] = "not-installed"
+
+    runtime = os.environ.get("CONTAINER", "host")
+    image = os.environ.get("PARACHUTE_SIM_CONTAINER_IMAGE", "dockerfile-local-build")
+
+    return EnvironmentFingerprintReport(
+        generated_at_utc=datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        python_version=platform.python_version(),
+        python_executable=sys.executable,
+        python_implementation=platform.python_implementation(),
+        platform=platform.platform(),
+        machine=platform.machine(),
+        container_runtime=runtime,
+        container_image=image,
+        dependencies=dependency_versions,
+    )
+
+
+def run_determinism_gate() -> DeterminismGateReport:
+    scenario_path = Path(__file__).resolve().parents[2] / "scenarios" / BASELINE_SCENARIO_FILE
+    scenario = load_scenario(str(scenario_path))
+
+    campaign_first = run_mission_campaign(scenario, seeds_evaluated=16)
+    campaign_replay = run_mission_campaign(scenario, seeds_evaluated=16)
+    campaign_drift = max(
+        [
+            _relative_drift(
+                campaign_first.risk_summary.p95_peak_total_load_n,
+                campaign_replay.risk_summary.p95_peak_total_load_n,
+            ),
+            _relative_drift(
+                campaign_first.risk_summary.p95_drift_distance_m,
+                campaign_replay.risk_summary.p95_drift_distance_m,
+            ),
+            _relative_drift(
+                campaign_first.risk_summary.p95_touchdown_velocity_m_s,
+                campaign_replay.risk_summary.p95_touchdown_velocity_m_s,
+            ),
+            _relative_drift(
+                campaign_first.risk_summary.mean_reliability_index,
+                campaign_replay.risk_summary.mean_reliability_index,
+            ),
+        ]
+    )
+
+    native_opening_first = run_native_kernel_benchmark(samples=16, seed=2026)
+    native_opening_replay = run_native_kernel_benchmark(samples=16, seed=2026)
+    native_opening_drift = max(
+        [
+            _relative_drift(native_opening_first.rmse_n, native_opening_replay.rmse_n),
+            _relative_drift(
+                native_opening_first.max_relative_error_pct,
+                native_opening_replay.max_relative_error_pct,
+            ),
+        ]
+    )
+
+    native_campaign_first = run_native_campaign_benchmark(samples=12_000, seed=2026)
+    native_campaign_replay = run_native_campaign_benchmark(samples=12_000, seed=2026)
+    native_campaign_drift = max(
+        [
+            _relative_drift(native_campaign_first.rmse_n, native_campaign_replay.rmse_n),
+            _relative_drift(
+                native_campaign_first.max_relative_error_pct,
+                native_campaign_replay.max_relative_error_pct,
+            ),
+        ]
+    )
+
+    checks: list[DeterminismItemReport] = []
+    for check_name, drift, tolerance in [
+        ("campaign-replay", campaign_drift, 1e-12),
+        ("native-opening-replay", native_opening_drift, 1e-12),
+        ("native-campaign-replay", native_campaign_drift, 1e-12),
+    ]:
+        warnings: list[str] = []
+        if drift > tolerance:
+            warnings.append("Replay drift above deterministic tolerance.")
+
+        checks.append(
+            DeterminismItemReport(
+                check_name=check_name,
+                max_relative_drift=drift,
+                tolerance=tolerance,
+                passed=drift <= tolerance,
+                warnings=warnings,
+            )
+        )
+
+    return DeterminismGateReport(
+        checks=checks,
+        all_passed=all(item.passed for item in checks),
+    )
 
 
 def run_cli_performance_budget() -> CliPerformanceBudgetReport:

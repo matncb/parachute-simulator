@@ -313,3 +313,31 @@ def test_cli_main_numerical_stability_validate_command(monkeypatch, capsys) -> N
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert isinstance(payload["checks"], list)
+
+
+def test_cli_main_determinism_validate_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "determinism-validate",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert isinstance(payload["checks"], list)
+
+
+def test_cli_main_environment_fingerprint_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "environment-fingerprint",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["python_version"]

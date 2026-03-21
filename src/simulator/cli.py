@@ -23,6 +23,8 @@ from simulator.pipeline import run_pipeline
 from simulator.quality_gates import (
     run_branch_coverage_gate,
     run_cli_performance_budget,
+    run_determinism_gate,
+    run_environment_fingerprint_report,
     run_memory_budget_gate,
     run_numerical_stability_gate,
 )
@@ -64,6 +66,8 @@ def main() -> None:
         "performance-budget",
         "memory-budget",
         "numerical-stability-validate",
+        "determinism-validate",
+        "environment-fingerprint",
         "branch-coverage-gate",
         "library-requalify",
         "optimize",
@@ -86,6 +90,8 @@ def main() -> None:
             "performance-budget",
             "memory-budget",
             "numerical-stability-validate",
+            "determinism-validate",
+            "environment-fingerprint",
             "branch-coverage-gate",
             "library-requalify",
             "mesh-generate",
@@ -187,6 +193,14 @@ def main() -> None:
 
     if args.command == "numerical-stability-validate":
         print(_to_json(run_numerical_stability_gate()))
+        return
+
+    if args.command == "determinism-validate":
+        print(_to_json(run_determinism_gate()))
+        return
+
+    if args.command == "environment-fingerprint":
+        print(_to_json(run_environment_fingerprint_report()))
         return
 
     if args.command == "branch-coverage-gate":

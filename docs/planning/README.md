@@ -40,6 +40,7 @@
 - [SPRINT_17_SUMMARY.md](SPRINT_17_SUMMARY.md) - monotonic physics hardening and baseline drift audit gates
 - [SPRINT_18_SUMMARY.md](SPRINT_18_SUMMARY.md) - branch coverage gate and explicit CLI performance budgets
 - [SPRINT_19_SUMMARY.md](SPRINT_19_SUMMARY.md) - memory budget gate and extreme-envelope numerical stability validation
+- [SPRINT_20_SUMMARY.md](SPRINT_20_SUMMARY.md) - deterministic replay gates and environment fingerprint for reproducibility
 
 ---
 
@@ -65,3 +66,4 @@
 - Sprint 17: completed
 - Sprint 18: completed
 - Sprint 19: completed
+- Sprint 20: implemented (Sonar pending token)

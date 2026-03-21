@@ -21,7 +21,13 @@ from simulator.physics import (
 )
 from simulator.pipeline import run_pipeline
 from simulator.scenario import load_scenario
-from simulator.validation import run_high_fidelity_validation, run_library_requalification
+from simulator.validation import (
+    run_drift_audit,
+    run_high_fidelity_validation,
+    run_library_requalification,
+    run_monotonic_trend_validation,
+    write_validation_baseline,
+)
 
 
 def _to_json(payload: Any) -> str:
@@ -46,6 +52,9 @@ def main() -> None:
         "native-benchmark",
         "native-campaign-benchmark",
         "high-fidelity-validate",
+        "monotonic-validate",
+        "drift-audit",
+        "drift-baseline-update",
         "library-requalify",
         "optimize",
         "pareto",
@@ -61,6 +70,9 @@ def main() -> None:
             "native-benchmark",
             "native-campaign-benchmark",
             "high-fidelity-validate",
+            "monotonic-validate",
+            "drift-audit",
+            "drift-baseline-update",
             "library-requalify",
             "mesh-generate",
             "cfd-fsi-export",
@@ -94,6 +106,11 @@ def main() -> None:
         if cmd == "campaign":
             command_parser.add_argument("--seeds", type=int, default=16)
             command_parser.add_argument("--output", required=False)
+        if cmd == "drift-audit":
+            command_parser.add_argument("--baseline", required=False)
+            command_parser.add_argument("--threshold-pct", type=float, default=8.0)
+        if cmd == "drift-baseline-update":
+            command_parser.add_argument("--output", required=False)
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -123,6 +140,25 @@ def main() -> None:
 
     if args.command == "high-fidelity-validate":
         print(_to_json(run_high_fidelity_validation()))
+        return
+
+    if args.command == "monotonic-validate":
+        print(_to_json(run_monotonic_trend_validation()))
+        return
+
+    if args.command == "drift-audit":
+        print(
+            _to_json(
+                run_drift_audit(
+                    baseline_path=args.baseline,
+                    threshold_pct=args.threshold_pct,
+                )
+            )
+        )
+        return
+
+    if args.command == "drift-baseline-update":
+        print(_to_json(write_validation_baseline(output_path=args.output)))
         return
 
     if args.command == "library-requalify":

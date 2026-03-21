@@ -252,6 +252,32 @@ class LibraryQualificationReport(BaseModel):
     warnings: list[str]
 
 
+class MonotonicValidationReport(BaseModel):
+    checks: list[ValidationCheckReport]
+    all_passed: bool
+
+
+class DriftMetricReport(BaseModel):
+    name: str
+    baseline_value: float
+    current_value: float
+    absolute_drift_pct: float
+    threshold_pct: float
+    passed: bool
+
+
+class DriftAuditReport(BaseModel):
+    baseline_path: str
+    metrics: list[DriftMetricReport]
+    all_passed: bool
+    warnings: list[str]
+
+
+class ValidationBaselineReport(BaseModel):
+    baseline_path: str
+    metrics: dict[str, float]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

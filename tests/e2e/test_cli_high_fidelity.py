@@ -37,3 +37,55 @@ def test_cli_library_requalify_command() -> None:
     assert "pydantic" in payload["libraries"]
     assert "PyYAML" in payload["libraries"]
     assert "validation" in payload
+
+
+def test_cli_monotonic_validate_command() -> None:
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "simulator.cli",
+            "monotonic-validate",
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    payload = json.loads(process.stdout)
+    assert isinstance(payload["checks"], list)
+
+
+def test_cli_drift_audit_command(tmp_path) -> None:
+    baseline_path = tmp_path / "baseline.json"
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "simulator.cli",
+            "drift-baseline-update",
+            "--output",
+            str(baseline_path),
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "simulator.cli",
+            "drift-audit",
+            "--baseline",
+            str(baseline_path),
+            "--threshold-pct",
+            "8.0",
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    payload = json.loads(process.stdout)
+    assert payload["all_passed"] is True

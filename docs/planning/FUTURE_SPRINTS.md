@@ -33,3 +33,11 @@ Status: completed in Sprint 15 implementation.
 - Add periodic requalification workflow for scientific libraries.
 
 Status: completed in Sprint 16 implementation.
+
+## Sprint 17 — Physics Hardening (Monotonicity + Drift Audit)
+
+- Add release-blocking monotonic trend checks for critical physical responses.
+- Add baseline-driven drift audit for benchmark metrics across versions.
+- Add CLI + Docker workflow to update baseline and execute drift checks in approval flow.
+
+Status: completed in Sprint 17 implementation.

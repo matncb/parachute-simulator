@@ -40,6 +40,7 @@
 - [planning/SPRINT_14_SUMMARY.md](planning/SPRINT_14_SUMMARY.md)
 - [planning/SPRINT_15_SUMMARY.md](planning/SPRINT_15_SUMMARY.md)
 - [planning/SPRINT_16_SUMMARY.md](planning/SPRINT_16_SUMMARY.md)
+- [planning/SPRINT_17_SUMMARY.md](planning/SPRINT_17_SUMMARY.md)
 - [planning/FUTURE_SPRINTS.md](planning/FUTURE_SPRINTS.md)
 
 ### Physics and Mathematics

@@ -191,3 +191,49 @@ def test_cli_main_library_requalify_command(monkeypatch, capsys) -> None:
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert payload["release_blocked"] in {True, False}
+
+
+def test_cli_main_monotonic_validate_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "monotonic-validate",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert isinstance(payload["checks"], list)
+
+
+def test_cli_main_drift_baseline_update_and_audit_commands(monkeypatch, capsys, tmp_path) -> None:
+    baseline_path = tmp_path / "baseline.json"
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "drift-baseline-update",
+            "--output",
+            str(baseline_path),
+        ],
+    )
+    cli.main()
+    first_payload = json.loads(capsys.readouterr().out)
+    assert first_payload["baseline_path"] == str(baseline_path)
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "drift-audit",
+            "--baseline",
+            str(baseline_path),
+            "--threshold-pct",
+            "8.0",
+        ],
+    )
+    cli.main()
+    second_payload = json.loads(capsys.readouterr().out)
+    assert second_payload["all_passed"] in {True, False}

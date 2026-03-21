@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 CanopyType = Literal["hemispherical", "conical", "cruciform", "ring_slot", "ribbon"]
 CdModelPreference = Literal["auto", "l0", "l1", "l2"]
 LineMaterialType = Literal["nylon", "kevlar", "dyneema"]
+DensityModelType = Literal["isa", "isa_temperature_adjusted"]
 
 
 class RocketConfig(BaseModel):
@@ -25,6 +26,7 @@ class ParachuteGeometry(BaseModel):
 
 class EnvironmentProfile(BaseModel):
     altitude_m: float = Field(ge=0)
+    density_model: DensityModelType = "isa"
     air_density_kg_m3: float | None = Field(default=None, gt=0)
     wind_speed_m_s: float = Field(ge=0)
     wind_gust_std_m_s: float = Field(default=1.0, ge=0)
@@ -53,6 +55,15 @@ class OptimizationConfig(BaseModel):
     generations: int = Field(default=8, ge=1, le=200)
 
 
+class CdCalibrationConfig(BaseModel):
+    l0_min_reynolds: float = Field(default=5.0e4, gt=0)
+    l0_max_reynolds: float = Field(default=2.0e6, gt=0)
+    l1_min_reynolds: float = Field(default=8.0e4, gt=0)
+    l1_max_reynolds: float = Field(default=1.5e6, gt=0)
+    l2_min_reynolds: float = Field(default=1.0e5, gt=0)
+    l2_max_reynolds: float = Field(default=8.0e5, gt=0)
+
+
 class SimulationScenario(BaseModel):
     rocket: RocketConfig
     parachute: ParachuteGeometry
@@ -60,6 +71,7 @@ class SimulationScenario(BaseModel):
     deployment: DeploymentProfile
     line_material: LineMaterialProfile = LineMaterialProfile()
     optimization: OptimizationConfig = OptimizationConfig()
+    cd_calibration: CdCalibrationConfig = CdCalibrationConfig()
 
 
 class CdReport(BaseModel):

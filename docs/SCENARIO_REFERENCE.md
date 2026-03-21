@@ -1,130 +1,126 @@
-# Scenario Reference (What you must specify, and where)
+# Scenario Reference (Complete Parameter Guide)
 
-## Where do I specify inputs?
+## Where inputs are defined
 
-You specify simulation inputs in a YAML file under `scenarios/`.
+- Create/edit YAML files under `scenarios/`.
+- Pass the file via `--scenario` in CLI commands.
+- Baseline template: `scenarios/baseline.yaml`.
 
-Default example:
+Example:
 
-- `scenarios/baseline.yaml`
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml
+```
 
-Typical workflow:
+## Required and optional blocks
 
-1. copy baseline,
-2. edit only the fields you need,
-3. pass `--scenario <your-file>.yaml` to CLI commands.
-
----
-
-## Minimal required blocks
-
-A valid scenario must include:
+Required blocks:
 
 - `rocket`
 - `parachute`
 - `environment`
 - `deployment`
 
-Optional blocks (auto-defaulted if omitted):
+Optional blocks (defaults are applied if omitted):
 
 - `line_material`
 - `optimization`
+- `cd_calibration`
 
----
+## Full parameter dictionary
 
-## Field-by-field guide
+### `rocket`
 
-## `rocket`
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `dry_mass_kg` | kg | float, > 0 | Dry vehicle mass | Currently secondary in reduced-order descent path |
+| `wet_mass_kg` | kg | float, > 0 | Vehicle mass at deployment | Directly affects terminal velocity and opening shock index |
+| `reference_area_m2` | m² | float, > 0 | Rocket reference area | Reserved for aerodynamic coupling extensions |
 
-- `dry_mass_kg` (float, > 0)
-- `wet_mass_kg` (float, > 0)
-- `reference_area_m2` (float, > 0)
+### `parachute`
 
-## `parachute`
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `canopy_type` | - | enum | Canopy topology | Changes baseline Cd model behavior |
+| `diameter_m` | m | float, > 0 | Canopy diameter | Strong driver of projected area, descent speed, and loads |
+| `vent_ratio` | - | float, 0..0.6 | Vent radius ratio | Affects Cd and stability metrics |
+| `porosity` | - | float, 0..0.5 | Effective fabric porosity | Affects Cd, inflation peak, and stability |
+| `line_count` | count | int, 3..64 | Number of suspension lines | Changes line load distribution and critical line load |
 
-- `canopy_type` (`hemispherical|conical|cruciform|ring_slot|ribbon`)
-- `diameter_m` (float, > 0)
-- `vent_ratio` (float, 0 to 0.6)
-- `porosity` (float, 0 to 0.5)
-- `line_count` (int, 3 to 64)
+### `environment`
 
-## `environment`
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `altitude_m` | m | float, >= 0 | Deployment altitude | Changes density (if auto), time-to-ground, and drift |
+| `density_model` | - | `isa` or `isa_temperature_adjusted` | Automatic density rule when no manual density is provided | Defines whether temperature influences auto density |
+| `air_density_kg_m3` | kg/m³ | float > 0 or `null` | Manual density override | If numeric, bypasses automatic density model |
+| `wind_speed_m_s` | m/s | float, >= 0 | Mean wind speed | Main drift-distance driver |
+| `wind_gust_std_m_s` | m/s | float, >= 0 | Gust uncertainty level | Controls probabilistic drift/touchdown spread |
+| `monte_carlo_samples` | count | int, 8..1024 | Number of stochastic trajectory samples | Affects stability of percentile estimates |
+| `temperature_k` | K | float, > 0 | Ambient temperature | Affects material thermal scaling and density if configured |
 
-- `altitude_m` (float, >= 0)
-- `air_density_kg_m3` (float > 0 or `null` to auto-compute ISA density)
-- `wind_speed_m_s` (float, >= 0)
-- `wind_gust_std_m_s` (float, >= 0)
-- `monte_carlo_samples` (int, 8 to 1024)
-- `temperature_k` (float, > 0)
+Density logic:
 
-## `deployment`
+- If `air_density_kg_m3` is numeric: use that value directly.
+- If `air_density_kg_m3: null` and `density_model: isa`: altitude-only ISA density.
+- If `air_density_kg_m3: null` and `density_model: isa_temperature_adjusted`: ISA density corrected by temperature ratio.
 
-- `deploy_velocity_m_s` (float, > 0)
-- `inflation_time_s` (float, > 0)
-- `reefing_ratio` (float, 0 to 0.8)
+### `deployment`
 
-## `line_material` (optional)
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `deploy_velocity_m_s` | m/s | float, > 0 | Speed at canopy deployment | Strong load and Reynolds driver |
+| `inflation_time_s` | s | float, > 0 | Inflation duration | Shapes opening load time history and impulse |
+| `reefing_ratio` | - | float, 0..0.8 | Reefing level | Changes inflation factor and opening peak behavior |
 
-- `material_name` (`nylon|kevlar|dyneema`)
-- `line_stiffness_n_per_m` (float, > 0)
-- `line_damping_n_s_per_m` (float, > 0)
-- `line_allowable_load_n` (float, > 0)
-- `load_distribution_skew` (float, 0 to 0.8)
-- `deployment_cycles` (int, 1 to 1_000_000)
+### `line_material` (optional)
 
-## `optimization` (optional)
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `material_name` | - | enum | Material preset (`nylon/kevlar/dyneema`) | Applies stiffness/damping/strength/fatigue scaling |
+| `line_stiffness_n_per_m` | N/m | float, > 0 | Baseline line stiffness | Affects snatch load |
+| `line_damping_n_s_per_m` | N·s/m | float, > 0 | Baseline line damping | Affects opening transient load |
+| `line_allowable_load_n` | N | float, > 0 | Allowable line load | Defines structural margin and feasibility constraints |
+| `load_distribution_skew` | - | float, 0..0.8 | Nonuniform load concentration factor | Increases/decreases critical line vs average line load |
+| `deployment_cycles` | count | int, 1..1,000,000 | Expected reuse cycles | Drives fatigue damage and reliability index |
 
-- `seed` (int)
-- `population_size` (int, 8 to 512)
-- `generations` (int, 1 to 200)
+### `optimization` (optional)
 
----
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `seed` | count | int | Random seed for reproducibility | Controls deterministic replay of GA and Monte Carlo |
+| `population_size` | count | int, 8..512 | Number of genomes per generation | Search breadth and compute cost |
+| `generations` | count | int, 1..200 | Number of GA iterations | Search depth and compute cost |
 
-## Practical examples
+### `cd_calibration` (optional)
 
-## Example 1: Create a custom scenario
+| Parameter | Unit | Type/Range | What it means | Impact on outputs |
+|---|---|---|---|---|
+| `l0_min_reynolds` | - | float, > 0 | Lower accepted Reynolds for L0 confidence domain | Outside this band, confidence is downgraded |
+| `l0_max_reynolds` | - | float, > 0 | Upper accepted Reynolds for L0 confidence domain | Outside this band, confidence is downgraded |
+| `l1_min_reynolds` | - | float, > 0 | Lower Reynolds to enable L1 model | Below this value, L1 is not applied |
+| `l1_max_reynolds` | - | float, > 0 | Upper Reynolds to enable L1 model | Above this value, L1 is not applied |
+| `l2_min_reynolds` | - | float, > 0 | Lower Reynolds to enable L2 model | Below this value, L2 is not applied |
+| `l2_max_reynolds` | - | float, > 0 | Upper Reynolds to enable L2 model | Above this value, L2 is not applied |
+
+When to edit this block:
+
+- Edit only if you have new calibration evidence for your target Reynolds regime.
+- Keep defaults for standard project runs and release gating.
+
+## Practical usage
+
+Create a new scenario and run:
 
 ```bash
 cp scenarios/baseline.yaml scenarios/my_mission.yaml
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/my_mission.yaml --report-md reports/my_mission_run.md
 ```
 
-Edit `scenarios/my_mission.yaml` and then run:
-
-```bash
-docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/my_mission.yaml
-```
-
-## Example 2: Explore optimization knobs
-
-Increase optimization search effort in YAML:
-
-```yaml
-optimization:
-  seed: 42
-  population_size: 48
-  generations: 12
-```
-
-Then run:
-
-```bash
-docker compose run --rm sim-core python -m simulator.cli optimize --scenario scenarios/my_mission.yaml
-```
-
-## Example 3: Force specific Cd model
-
-```bash
-docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/my_mission.yaml --cd-model l2
-```
-
----
-
-## Validation tip
-
-Use built-in CLI help whenever needed:
+Need command help:
 
 ```bash
 python -m simulator.cli help
 python -m simulator.cli help run
-python -m simulator.cli help campaign
+python -m simulator.cli help optimize
 ```

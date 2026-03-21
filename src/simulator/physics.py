@@ -187,6 +187,23 @@ def compute_density_isa(altitude_m: float) -> float:
     return float(SEA_LEVEL_DENSITY * (base**exponent))
 
 
+def compute_temperature_isa(altitude_m: float) -> float:
+    return max(180.0, 288.15 - 0.0065 * altitude_m)
+
+
+def resolve_air_density(scenario: SimulationScenario) -> float:
+    if scenario.environment.air_density_kg_m3 is not None:
+        return scenario.environment.air_density_kg_m3
+
+    isa_density = compute_density_isa(scenario.environment.altitude_m)
+    if scenario.environment.density_model == "isa":
+        return isa_density
+
+    standard_temperature = compute_temperature_isa(scenario.environment.altitude_m)
+    temperature_ratio = standard_temperature / max(1e-9, scenario.environment.temperature_k)
+    return max(0.05, isa_density * temperature_ratio)
+
+
 def canopy_projected_area_m2(diameter_m: float, vent_ratio: float) -> float:
     radius = diameter_m / 2.0
     gross = math.pi * radius * radius
@@ -330,12 +347,10 @@ def line_reliability_benchmark_rmse() -> float:
 
 
 def estimate_cd(scenario: SimulationScenario) -> CdReport:
-    density = (
-        scenario.environment.air_density_kg_m3
-        or compute_density_isa(scenario.environment.altitude_m)
-    )
+    density = resolve_air_density(scenario)
     velocity = scenario.deployment.deploy_velocity_m_s
     diameter = scenario.parachute.diameter_m
+    calibration = scenario.cd_calibration
 
     cd = _l0_cd_value(
         canopy_type=scenario.parachute.canopy_type,
@@ -348,7 +363,7 @@ def estimate_cd(scenario: SimulationScenario) -> CdReport:
     confidence_class: Literal["A", "B"] = "A"
     uncertainty = 12.0
 
-    if reynolds < 5e4 or reynolds > 2e6:
+    if reynolds < calibration.l0_min_reynolds or reynolds > calibration.l0_max_reynolds:
         warnings.append("Reynolds number outside preferred L0 empirical calibration range.")
         confidence_class = "B"
         uncertainty = 20.0
@@ -369,10 +384,11 @@ def estimate_cd_sprint1(
 ) -> CdReport:
     l0_report = estimate_cd(scenario)
     reynolds = l0_report.reynolds_number
+    calibration = scenario.cd_calibration
 
     warnings = list(l0_report.warnings)
-    in_l1_domain = 8e4 <= reynolds <= 1.5e6
-    in_l2_domain = 1e5 <= reynolds <= 8e5
+    in_l1_domain = calibration.l1_min_reynolds <= reynolds <= calibration.l1_max_reynolds
+    in_l2_domain = calibration.l2_min_reynolds <= reynolds <= calibration.l2_max_reynolds
     prefer_l1_or_l2 = model_preference in {"auto", "l1", "l2"}
 
     if not prefer_l1_or_l2:
@@ -421,10 +437,7 @@ def simulate_opening_load(
     cd: CdReport,
     calibrated: bool = True,
 ) -> LoadReport:
-    density = (
-        scenario.environment.air_density_kg_m3
-        or compute_density_isa(scenario.environment.altitude_m)
-    )
+    density = resolve_air_density(scenario)
     velocity = scenario.deployment.deploy_velocity_m_s
     area = canopy_projected_area_m2(scenario.parachute.diameter_m, scenario.parachute.vent_ratio)
 
@@ -551,10 +564,7 @@ def simulate_opening_load(
 
 
 def simulate_trajectory(scenario: SimulationScenario, cd: CdReport) -> TrajectoryReport:
-    density = (
-        scenario.environment.air_density_kg_m3
-        or compute_density_isa(scenario.environment.altitude_m)
-    )
+    density = resolve_air_density(scenario)
     area = canopy_projected_area_m2(
         scenario.parachute.diameter_m,
         scenario.parachute.vent_ratio,

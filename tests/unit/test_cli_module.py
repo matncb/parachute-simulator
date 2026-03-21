@@ -47,12 +47,67 @@ def test_cli_help_unknown_topic_exits(monkeypatch) -> None:
         cli.main()
 
 
+def test_cli_main_learn_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "learn",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    assert "Quick guide" in output
+    assert "--format json" in output
+
+
+def test_cli_main_human_output_by_default(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "run",
+            "--scenario",
+            "scenarios/baseline.yaml",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    assert "=== run ===" in output
+    assert "How to use this result" in output
+    assert "m/s" in output
+
+
+def test_cli_main_markdown_report_generation(monkeypatch, capsys, tmp_path) -> None:
+    report_path = tmp_path / "run_report.md"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "run",
+            "--scenario",
+            "scenarios/baseline.yaml",
+            "--report-md",
+            str(report_path),
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    assert "Markdown report written to" in output
+    assert report_path.exists()
+    report_content = report_path.read_text(encoding="utf-8")
+    assert "Simulation Report: run" in report_content
+    assert "L0/L1/L2 and Reynolds Guidance" in report_content
+
+
 def test_cli_main_run_command(monkeypatch, capsys) -> None:
     monkeypatch.setattr(
         "sys.argv",
         [
             "parachute-simulator",
             "run",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
         ],
@@ -70,6 +125,8 @@ def test_cli_main_optimize_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "optimize",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
         ],
@@ -86,6 +143,8 @@ def test_cli_main_pareto_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "pareto",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
         ],
@@ -104,6 +163,8 @@ def test_cli_main_cfd_fsi_export_command(monkeypatch, capsys, tmp_path) -> None:
         [
             "parachute-simulator",
             "cfd-fsi-export",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
             "--mesh-output",
@@ -127,6 +188,8 @@ def test_cli_main_attitude_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "attitude",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
         ],
@@ -143,6 +206,8 @@ def test_cli_main_line_reliability_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "line-reliability",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
         ],
@@ -159,6 +224,8 @@ def test_cli_main_native_benchmark_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "native-benchmark",
+            "--format",
+            "json",
             "--samples",
             "8",
         ],
@@ -175,6 +242,8 @@ def test_cli_main_native_campaign_benchmark_command(monkeypatch, capsys) -> None
         [
             "parachute-simulator",
             "native-campaign-benchmark",
+            "--format",
+            "json",
             "--samples",
             "12000",
         ],
@@ -193,6 +262,8 @@ def test_cli_main_campaign_command(monkeypatch, capsys, tmp_path) -> None:
         [
             "parachute-simulator",
             "campaign",
+            "--format",
+            "json",
             "--scenario",
             "scenarios/baseline.yaml",
             "--seeds",
@@ -215,6 +286,8 @@ def test_cli_main_high_fidelity_validate_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "high-fidelity-validate",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -229,6 +302,8 @@ def test_cli_main_library_requalify_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "library-requalify",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -243,6 +318,8 @@ def test_cli_main_monotonic_validate_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "monotonic-validate",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -259,6 +336,8 @@ def test_cli_main_drift_baseline_update_and_audit_commands(monkeypatch, capsys, 
         [
             "parachute-simulator",
             "drift-baseline-update",
+            "--format",
+            "json",
             "--output",
             str(baseline_path),
         ],
@@ -272,6 +351,8 @@ def test_cli_main_drift_baseline_update_and_audit_commands(monkeypatch, capsys, 
         [
             "parachute-simulator",
             "drift-audit",
+            "--format",
+            "json",
             "--baseline",
             str(baseline_path),
             "--threshold-pct",
@@ -289,6 +370,8 @@ def test_cli_main_performance_budget_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "performance-budget",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -321,6 +404,8 @@ def test_cli_main_branch_coverage_gate_command(monkeypatch, capsys, tmp_path) ->
         [
             "parachute-simulator",
             "branch-coverage-gate",
+            "--format",
+            "json",
             "--coverage-xml",
             str(coverage_xml),
         ],
@@ -337,6 +422,8 @@ def test_cli_main_memory_budget_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "memory-budget",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -351,6 +438,8 @@ def test_cli_main_numerical_stability_validate_command(monkeypatch, capsys) -> N
         [
             "parachute-simulator",
             "numerical-stability-validate",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -365,6 +454,8 @@ def test_cli_main_determinism_validate_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "determinism-validate",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -379,6 +470,8 @@ def test_cli_main_environment_fingerprint_command(monkeypatch, capsys) -> None:
         [
             "parachute-simulator",
             "environment-fingerprint",
+            "--format",
+            "json",
         ],
     )
     cli.main()
@@ -394,6 +487,8 @@ def test_cli_main_release_freeze_baseline_command(monkeypatch, capsys, tmp_path)
         [
             "parachute-simulator",
             "release-freeze-baseline",
+            "--format",
+            "json",
             "--output",
             str(output_path),
         ],
@@ -412,6 +507,8 @@ def test_cli_main_release_signoff_command(monkeypatch, capsys, tmp_path) -> None
         [
             "parachute-simulator",
             "release-signoff",
+            "--format",
+            "json",
             "--baseline",
             str(baseline_path),
             "--output",

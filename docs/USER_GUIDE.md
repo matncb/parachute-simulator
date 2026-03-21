@@ -88,12 +88,37 @@ Release-ready means:
 
 All commands below run inside Docker.
 
+Output behavior (new default):
+
+- Human-readable + metric explanation by default
+- `--explain full` for more detailed human output
+- `--format json` for machine-readable automation
+- `--report-md <path>` for a full structured markdown report
+
+Quick onboarding command:
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli learn
+```
+
 ## Quick day-to-day recipes
 
 ### Recipe A — "I want a full simulation report"
 
 ```bash
 docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml
+```
+
+Need JSON for script parsing?
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml --format json
+```
+
+Need a complete technical report in markdown?
+
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml --report-md reports/run_report.md
 ```
 
 ### Recipe B — "I want mission risk summary"
@@ -230,7 +255,7 @@ docker compose run --rm sim-core python -m simulator.cli release-signoff --basel
 - Computes opening loads and line metrics
 - Computes trajectory and drift metrics
 - Computes stability and attitude outputs
-- Returns one consolidated JSON payload
+- Returns one consolidated report (human by default, JSON with `--format json`)
 
 ### `optimize`
 
@@ -259,6 +284,11 @@ Current benchmark files are operational fixtures in `data/` and are used by test
 For strict traceability policy, see:
 
 - `data/README.md`
+
+Additional references:
+
+- `README.md`
+- `docs/SCENARIO_REFERENCE.md`
 
 ---
 

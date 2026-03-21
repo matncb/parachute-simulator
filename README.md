@@ -1,54 +1,74 @@
 # Parachute Recovery Simulator
 
-Physics-oriented parachute recovery simulator with:
+Docker-first parachute recovery simulator for trajectory, opening loads, risk campaign, and optimization.
 
-1. multi-fidelity drag modeling (`Cd`),
-2. opening-load and line reliability estimation,
-3. descent trajectory and drift under uncertainty,
-4. constrained optimization with Pareto output,
-5. release-candidate approval gates (quality, Sonar, physics, performance, reproducibility).
+## 2-minute start (Docker)
 
-## Execution policy (clear separation)
+Prerequisites:
 
-### Use Mode (official)
+- Docker + Docker Compose
+- GNU Make
 
-- Docker-only
-- Required for operational runs and release decisions
-
-### Development Mode (optional)
-
-- Local Python tooling
-- Allowed only for coding/debugging
-- Not the official approval path
-
-## Current status
-
-- Implemented through Sprint 21.
-- Consolidated release-candidate pipeline is available.
-- Docker quality and Sonar pipeline are automated.
-
-## Quick start (Docker-first)
+Install and first run:
 
 ```bash
 docker compose build
-make sonar-bootstrap-local
-make docker-release-candidate-auto
+docker compose run --rm sim-core python -m simulator.cli learn
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml
 ```
 
-This runs the full approval path:
+Generate a detailed Markdown report:
 
-1. Docker quality (`ruff`, `mypy`, `pytest`, coverage),
-2. Sonar scan + quality gate,
-3. release baseline freeze,
-4. consolidated release sign-off package.
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml --report-md reports/run_report.md
+```
 
-## Daily use (practical)
+Use JSON for CI/scripts:
 
-1. Choose or create a scenario YAML under `scenarios/`.
-2. Run one or more CLI commands with `--scenario`.
-3. Inspect JSON output (stdout or `--output` files).
+```bash
+docker compose run --rm sim-core python -m simulator.cli run --scenario scenarios/baseline.yaml --format json
+```
 
-Example daily loop:
+## What this simulator does (and does not do)
+
+### What Cd calculation is here
+
+- The project uses a **reduced-order empirical multi-fidelity model** for Cd (`L0/L1/L2`).
+- It is **not** a full CFD solve inside `run`/`cd` commands.
+- L0 uses canopy type + vent ratio + porosity baseline formulas.
+- L1 applies canopy-class calibration bias from benchmark cases.
+- L2 applies Reynolds-sensitive correction over L1 inside tighter Reynolds bands.
+
+### Is this a full-physics simulation?
+
+- **No**, not in the CFD/FSI sense for `run` and `cd`.
+- It is a calibrated reduced-order simulator with uncertainty/confidence reporting.
+- For geometry + solver coupling workflows, use `mesh-generate` and `cfd-fsi-export` as handoff artifacts.
+
+### Arbitrary geometry support (important)
+
+- Current Cd model supports parametric families: `hemispherical|conical|cruciform|ring_slot|ribbon`.
+- Arbitrary 3D geometry Cd is **not directly solved** by the reduced-order Cd command.
+- For arbitrary geometry, current workflow is:
+	1) generate/export mesh payload,
+	2) run external CFD/FSI pipeline,
+	3) update calibration data/model if you want native Cd prediction aligned.
+
+## Where to tune Reynolds calibration
+
+- You can now tune Reynolds calibration directly in scenario YAML under `cd_calibration`.
+- File example: `scenarios/baseline.yaml`.
+- Parameters:
+	- `l0_min_reynolds`, `l0_max_reynolds`
+	- `l1_min_reynolds`, `l1_max_reynolds`
+	- `l2_min_reynolds`, `l2_max_reynolds`
+
+When to change it:
+
+- Change only when you have validated calibration evidence for your Reynolds regime.
+- Keep defaults for normal engineering runs.
+
+## Daily use
 
 ```bash
 cp scenarios/baseline.yaml scenarios/my_mission.yaml
@@ -57,78 +77,67 @@ docker compose run --rm sim-core python -m simulator.cli campaign --scenario sce
 docker compose run --rm sim-core python -m simulator.cli optimize --scenario scenarios/my_mission.yaml
 ```
 
-If you are unsure about a command:
+## Essential commands
 
-```bash
-python -m simulator.cli help
-python -m simulator.cli help run
-python -m simulator.cli help campaign
-```
+- Help: `python -m simulator.cli help`
+- Learn: `python -m simulator.cli learn`
+- Full simulation: `python -m simulator.cli run --scenario <file.yaml>`
+- Mission risk campaign: `python -m simulator.cli campaign --scenario <file.yaml> --seeds 16`
+- Optimization: `python -m simulator.cli optimize --scenario <file.yaml>`
+- Mesh and CFD/FSI handoff: `python -m simulator.cli cfd-fsi-export --scenario <file.yaml> --mesh-output <mesh.obj> --exchange-output <exchange.json>`
 
-For detailed practical usage examples, see:
+## Key physical parameters (scenario YAML)
 
-- [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+File location: `scenarios/*.yaml`
 
-## Core Docker commands
+- `environment.altitude_m`: deployment altitude
+- `environment.temperature_k`: ambient temperature
+- `environment.density_model`:
+	- `isa`: density varies with altitude only
+	- `isa_temperature_adjusted`: density varies with altitude and temperature
+- `environment.air_density_kg_m3`:
+	- numeric value: force fixed density
+	- `null`: use automatic density model (`density_model`)
+- `deployment.deploy_velocity_m_s`: velocity at deployment
+- `parachute.diameter_m`, `vent_ratio`, `porosity`: drive drag and stability behavior
+- `cd_calibration.*`: Reynolds calibration bands used to activate/warn L0/L1/L2 domains
+
+## Optimization: what is optimized exactly
+
+Decision variables:
+
+- `diameter_m`
+- `vent_ratio`
+- `porosity`
+- `line_count`
+
+Feasibility constraints:
+
+- `critical_line_load_n <= line_allowable_load_n`
+- `structural_margin_ratio >= 1.1`
+- `touchdown_velocity_p95_m_s <= 13.0`
+
+Objective (minimized, weighted):
+
+- lower critical line load,
+- lower touchdown velocity,
+- lower drift,
+- higher structural margin.
+
+Algorithm:
+
+- genetic algorithm with selection, crossover, mutation, elitism,
+- feasible-candidate filtering,
+- Pareto front extraction for non-dominated tradeoffs.
+
+## Units in outputs
+
+The CLI output now appends units when available (`N`, `m/s`, `kg/m^3`, `%`, etc.) and marks unitless values with `-`.
+
+## Quality and release (Docker)
 
 ```bash
 make docker-quality
 make docker-sonar-scan
-make docker-release-freeze-baseline
-make docker-release-signoff
 make docker-release-candidate-auto
 ```
-
-## Main CLI capabilities
-
-- Core physics: `run`, `cd`, `load`, `trajectory`, `stability`, `attitude`, `line-reliability`
-- Mission campaign: `campaign`
-- Optimization: `optimize`, `pareto`
-- Native kernels: `native-benchmark`, `native-campaign-benchmark`
-- Validation and hardening:
-	- `high-fidelity-validate`, `monotonic-validate`, `drift-baseline-update`, `drift-audit`
-	- `performance-budget`, `memory-budget`, `numerical-stability-validate`
-	- `determinism-validate`, `environment-fingerprint`
-- Release candidate: `release-freeze-baseline`, `release-signoff`
-- Geometry/coupling: `mesh-generate`, `cfd-fsi-export`
-
-## Optimization method
-
-The optimizer currently uses an explicit genetic algorithm workflow in `src/simulator/optimization.py`:
-
-- population + generations from scenario config,
-- tournament selection,
-- crossover,
-- mutation,
-- elitism,
-- feasibility filtering,
-- non-dominated Pareto extraction.
-
-## Repository layout
-
-```text
-src/simulator/      core implementation
-tests/              unit, physics, e2e, regression tests
-scenarios/          YAML scenarios
-data/               benchmark data and release artifacts
-native/             C++ kernels
-docs/               technical documentation
-scripts/            operational automation scripts
-```
-
-## Documentation index
-
-- Overview: [docs/README.md](docs/README.md)
-- Detailed usage guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- Scenario input reference: [docs/SCENARIO_REFERENCE.md](docs/SCENARIO_REFERENCE.md)
-- Full runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
-- Feature audit: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
-- Project status/readiness: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
-- RC checklist: [docs/planning/RELEASE_CANDIDATE_CHECKLIST.md](docs/planning/RELEASE_CANDIDATE_CHECKLIST.md)
-- Master technical reference: [MAIN.md](MAIN.md)
-- Data provenance: [data/README.md](data/README.md)
-
-## Notes about Sonar
-
-- `make sonar-bootstrap-local` creates a local token automatically and writes it to `.sonar.env`.
-- `make docker-sonar-scan` reads token from `SONAR_TOKEN` or `.sonar.env`.

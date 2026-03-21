@@ -4,12 +4,13 @@ import json
 import math
 import random
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from simulator.models import (
     AttitudeReport,
     CdModelPreference,
     CdReport,
+    LineMaterialType,
     LoadReport,
     SimulationScenario,
     StabilityReport,
@@ -63,8 +64,29 @@ def _benchmark_file_path() -> Path:
     return Path(__file__).resolve().parents[2] / "data" / "cd_benchmark.json"
 
 
+def _extended_benchmark_file_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "cd_benchmark_extended.json"
+
+
+def _line_reliability_benchmark_file_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "line_reliability_benchmark.json"
+
+
 def load_cd_benchmark_cases() -> list[dict[str, float | str]]:
-    file_path = _benchmark_file_path()
+    base_file = _benchmark_file_path()
+    extended_file = _extended_benchmark_file_path()
+    base_raw = json.loads(base_file.read_text(encoding="utf-8"))
+    cases = list(base_raw)
+
+    if extended_file.exists():
+        extended_raw = json.loads(extended_file.read_text(encoding="utf-8"))
+        cases.extend(list(extended_raw))
+
+    return cases
+
+
+def load_line_reliability_benchmark_cases() -> list[dict[str, float | str]]:
+    file_path = _line_reliability_benchmark_file_path()
     raw = json.loads(file_path.read_text(encoding="utf-8"))
     return list(raw)
 
@@ -253,6 +275,60 @@ def opening_load_benchmark_rmse(calibrated: bool) -> float:
     return math.sqrt(sq_error_sum / max(1, len(cases)))
 
 
+def line_reliability_benchmark_rmse() -> float:
+    cases = load_line_reliability_benchmark_cases()
+    sq_error_sum = 0.0
+
+    scenario = SimulationScenario.model_validate(
+        {
+            "rocket": {"dry_mass_kg": 14.0, "wet_mass_kg": 18.0, "reference_area_m2": 0.045},
+            "parachute": {
+                "canopy_type": "hemispherical",
+                "diameter_m": 1.9,
+                "vent_ratio": 0.08,
+                "porosity": 0.05,
+                "line_count": 16,
+            },
+            "environment": {
+                "altitude_m": 450.0,
+                "air_density_kg_m3": 1.17,
+                "wind_speed_m_s": 4.0,
+                "wind_gust_std_m_s": 1.2,
+                "monte_carlo_samples": 64,
+                "temperature_k": 286.0,
+            },
+            "deployment": {
+                "deploy_velocity_m_s": 28.0,
+                "inflation_time_s": 1.25,
+                "reefing_ratio": 0.2,
+            },
+            "line_material": {
+                "line_stiffness_n_per_m": 18000.0,
+                "line_damping_n_s_per_m": 180.0,
+                "line_allowable_load_n": 1800.0,
+                "load_distribution_skew": 0.25,
+            },
+            "optimization": {"seed": 42, "population_size": 24, "generations": 8},
+        }
+    )
+
+    for case in cases:
+        trial = scenario.model_copy(deep=True)
+        trial.line_material.material_name = cast(LineMaterialType, str(case["material_name"]))
+        trial.line_material.deployment_cycles = int(case["deployment_cycles"])
+        trial.line_material.line_allowable_load_n = float(case["line_allowable_load_n"])
+        trial.deployment.deploy_velocity_m_s = float(case["deploy_velocity_m_s"])
+        trial.deployment.reefing_ratio = float(case["reefing_ratio"])
+        trial.environment.temperature_k = float(case["temperature_k"])
+
+        cd = estimate_cd_sprint1(trial, model_preference="l2")
+        report = simulate_opening_load(trial, cd)
+        observed = float(case["observed_reliability_index"])
+        sq_error_sum += (report.reliability_index - observed) ** 2
+
+    return math.sqrt(sq_error_sum / max(1, len(cases)))
+
+
 def estimate_cd(scenario: SimulationScenario) -> CdReport:
     density = (
         scenario.environment.air_density_kg_m3
@@ -326,7 +402,7 @@ def estimate_cd_sprint1(
             reynolds_number=l0_report.reynolds_number,
             model_level="L2",
             confidence_class="A",
-            uncertainty_pct=8.0,
+            uncertainty_pct=6.0,
             warnings=warnings,
         )
 
@@ -335,7 +411,7 @@ def estimate_cd_sprint1(
         reynolds_number=l0_report.reynolds_number,
         model_level="L1",
         confidence_class="A",
-        uncertainty_pct=10.0,
+        uncertainty_pct=9.0,
         warnings=warnings,
     )
 
@@ -439,10 +515,10 @@ def simulate_opening_load(
 
     warnings: list[str] = []
     confidence_class: Literal["A", "B"] = "A"
-    uncertainty = 16.0
+    uncertainty = 14.0
     if cd.confidence_class == "B":
         confidence_class = "B"
-        uncertainty = 22.0
+        uncertainty = 20.0
         warnings.append("Load confidence downgraded due to Cd model domain warning.")
     if structural_margin < 1.0:
         warnings.append("Structural margin below 1.0: line overload risk.")

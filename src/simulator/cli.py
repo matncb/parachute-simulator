@@ -21,6 +21,7 @@ from simulator.physics import (
 )
 from simulator.pipeline import run_pipeline
 from simulator.scenario import load_scenario
+from simulator.validation import run_high_fidelity_validation, run_library_requalification
 
 
 def _to_json(payload: Any) -> str:
@@ -44,6 +45,8 @@ def main() -> None:
         "campaign",
         "native-benchmark",
         "native-campaign-benchmark",
+        "high-fidelity-validate",
+        "library-requalify",
         "optimize",
         "pareto",
         "cd-benchmark",
@@ -57,6 +60,8 @@ def main() -> None:
             "load-benchmark",
             "native-benchmark",
             "native-campaign-benchmark",
+            "high-fidelity-validate",
+            "library-requalify",
             "mesh-generate",
             "cfd-fsi-export",
         }:
@@ -114,6 +119,14 @@ def main() -> None:
 
     if args.command == "native-campaign-benchmark":
         print(_to_json(run_native_campaign_benchmark(samples=args.samples)))
+        return
+
+    if args.command == "high-fidelity-validate":
+        print(_to_json(run_high_fidelity_validation()))
+        return
+
+    if args.command == "library-requalify":
+        print(_to_json(run_library_requalification()))
         return
 
     if args.command == "mesh-generate":

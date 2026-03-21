@@ -98,3 +98,5 @@ Every newly introduced numerical library must be qualified before production use
 2. compare against analytical cases or trusted references,
 3. define acceptable error window and rationale,
 4. freeze version after qualification and requalify on version bump.
+
+Operational command for periodic checks: `python -m simulator.cli high-fidelity-validate` and `python -m simulator.cli library-requalify` (Docker equivalents required in CI/release flows).

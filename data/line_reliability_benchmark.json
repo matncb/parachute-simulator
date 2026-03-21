@@ -1,0 +1,56 @@
+[
+  {
+    "material_name": "nylon",
+    "deployment_cycles": 80,
+    "line_allowable_load_n": 1800.0,
+    "deploy_velocity_m_s": 26.0,
+    "reefing_ratio": 0.20,
+    "temperature_k": 286.0,
+    "observed_reliability_index": 0.96
+  },
+  {
+    "material_name": "nylon",
+    "deployment_cycles": 450,
+    "line_allowable_load_n": 1750.0,
+    "deploy_velocity_m_s": 31.0,
+    "reefing_ratio": 0.16,
+    "temperature_k": 292.0,
+    "observed_reliability_index": 0.83
+  },
+  {
+    "material_name": "kevlar",
+    "deployment_cycles": 700,
+    "line_allowable_load_n": 1850.0,
+    "deploy_velocity_m_s": 29.0,
+    "reefing_ratio": 0.18,
+    "temperature_k": 288.0,
+    "observed_reliability_index": 0.90
+  },
+  {
+    "material_name": "dyneema",
+    "deployment_cycles": 900,
+    "line_allowable_load_n": 1900.0,
+    "deploy_velocity_m_s": 30.0,
+    "reefing_ratio": 0.22,
+    "temperature_k": 294.0,
+    "observed_reliability_index": 0.88
+  },
+  {
+    "material_name": "kevlar",
+    "deployment_cycles": 120,
+    "line_allowable_load_n": 1900.0,
+    "deploy_velocity_m_s": 24.0,
+    "reefing_ratio": 0.25,
+    "temperature_k": 280.0,
+    "observed_reliability_index": 0.97
+  },
+  {
+    "material_name": "dyneema",
+    "deployment_cycles": 300,
+    "line_allowable_load_n": 1700.0,
+    "deploy_velocity_m_s": 33.0,
+    "reefing_ratio": 0.14,
+    "temperature_k": 298.0,
+    "observed_reliability_index": 0.84
+  }
+]

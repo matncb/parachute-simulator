@@ -1,0 +1,30 @@
+[
+  {
+    "canopy_type": "hemispherical",
+    "vent_ratio": 0.06,
+    "porosity": 0.04,
+    "reynolds_number": 220000.0,
+    "observed_cd": 1.47
+  },
+  {
+    "canopy_type": "conical",
+    "vent_ratio": 0.08,
+    "porosity": 0.06,
+    "reynolds_number": 310000.0,
+    "observed_cd": 1.22
+  },
+  {
+    "canopy_type": "ring_slot",
+    "vent_ratio": 0.11,
+    "porosity": 0.09,
+    "reynolds_number": 450000.0,
+    "observed_cd": 1.39
+  },
+  {
+    "canopy_type": "ribbon",
+    "vent_ratio": 0.10,
+    "porosity": 0.12,
+    "reynolds_number": 260000.0,
+    "observed_cd": 1.08
+  }
+]

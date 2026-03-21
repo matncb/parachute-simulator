@@ -229,6 +229,29 @@ class MissionCampaignReport(BaseModel):
     output_json_path: str | None = None
 
 
+class ValidationCheckReport(BaseModel):
+    name: str
+    measured_value: float
+    threshold_value: float
+    comparator: Literal["le", "ge"]
+    passed: bool
+
+
+class HighFidelityValidationReport(BaseModel):
+    cd_reference_cases: int
+    line_reliability_reference_cases: int
+    checks: list[ValidationCheckReport]
+    all_passed: bool
+
+
+class LibraryQualificationReport(BaseModel):
+    generated_at_utc: str
+    libraries: dict[str, str]
+    validation: HighFidelityValidationReport
+    release_blocked: bool
+    warnings: list[str]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

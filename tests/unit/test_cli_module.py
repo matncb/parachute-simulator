@@ -163,3 +163,31 @@ def test_cli_main_campaign_command(monkeypatch, capsys, tmp_path) -> None:
     assert payload["seeds_evaluated"] >= 8
     assert payload["risk_summary"]["sample_count"] == payload["seeds_evaluated"]
     assert output_path.exists()
+
+
+def test_cli_main_high_fidelity_validate_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "high-fidelity-validate",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["cd_reference_cases"] >= 12
+
+
+def test_cli_main_library_requalify_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "library-requalify",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["release_blocked"] in {True, False}

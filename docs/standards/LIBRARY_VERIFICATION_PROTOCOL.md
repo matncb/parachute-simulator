@@ -32,6 +32,8 @@ Mandatory requalification on:
 - changed solver backend defaults,
 - changed numerical tolerances in implementation.
 
+Operational workflow: run `python -m simulator.cli library-requalify` (or `make docker-library-requalify`) and archive the generated report per release candidate.
+
 ## 5. Release Blocking Rule
 
 If a P0 module (`Cd`, opening load, line reliability) depends on unqualified library behavior, release is blocked.

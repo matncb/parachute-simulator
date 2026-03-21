@@ -31,3 +31,5 @@ Status: completed in Sprint 15 implementation.
 - Expand validation corpus with additional wind-tunnel/CFD-derived references.
 - Tighten uncertainty budgets for P0 outputs (`Cd`, line reliability).
 - Add periodic requalification workflow for scientific libraries.
+
+Status: completed in Sprint 16 implementation.

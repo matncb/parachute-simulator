@@ -54,6 +54,29 @@ def test_branch_coverage_gate_fails_when_file_missing(tmp_path) -> None:
     assert report.warnings
 
 
+def test_branch_coverage_gate_accepts_basename_paths(tmp_path) -> None:
+    coverage_xml = tmp_path / "coverage.xml"
+    coverage_xml.write_text(
+        """
+<coverage>
+  <packages>
+    <package>
+      <classes>
+        <class filename="physics.py" branch-rate="0.85" />
+        <class filename="validation.py" branch-rate="0.81" />
+        <class filename="native_kernel.py" branch-rate="0.83" />
+      </classes>
+    </package>
+  </packages>
+</coverage>
+        """.strip(),
+        encoding="utf-8",
+    )
+
+    report = run_branch_coverage_gate(str(coverage_xml))
+    assert report.all_passed
+
+
 def test_memory_budget_gate_has_checks() -> None:
     report = run_memory_budget_gate()
     assert isinstance(report.checks, list)

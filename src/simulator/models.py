@@ -354,6 +354,35 @@ class EnvironmentFingerprintReport(BaseModel):
     dependencies: dict[str, str]
 
 
+class GoNoGoItemReport(BaseModel):
+    item_name: str
+    passed: bool
+    details: str
+
+
+class ReleaseCandidateSignoffReport(BaseModel):
+    generated_at_utc: str
+    frozen_baseline_path: str
+    output_path: str
+    quality_gate_passed: bool
+    sonar_gate_passed: bool
+    physics_gate_passed: bool
+    performance_gate_passed: bool
+    reproducibility_gate_passed: bool
+    all_passed: bool
+    checklist: list[GoNoGoItemReport]
+    branch_coverage: BranchCoverageGateReport
+    high_fidelity_validation: HighFidelityValidationReport
+    monotonic_validation: MonotonicValidationReport
+    drift_audit: DriftAuditReport
+    cli_performance: CliPerformanceBudgetReport
+    memory_budget: MemoryBudgetGateReport
+    numerical_stability: NumericalStabilityGateReport
+    determinism: DeterminismGateReport
+    environment_fingerprint: EnvironmentFingerprintReport
+    warnings: list[str]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

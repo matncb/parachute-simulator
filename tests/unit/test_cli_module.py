@@ -341,3 +341,42 @@ def test_cli_main_environment_fingerprint_command(monkeypatch, capsys) -> None:
     output = capsys.readouterr().out
     payload = json.loads(output)
     assert payload["python_version"]
+
+
+def test_cli_main_release_freeze_baseline_command(monkeypatch, capsys, tmp_path) -> None:
+    output_path = tmp_path / "rc_baseline.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "release-freeze-baseline",
+            "--output",
+            str(output_path),
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["baseline_path"] == str(output_path)
+
+
+def test_cli_main_release_signoff_command(monkeypatch, capsys, tmp_path) -> None:
+    baseline_path = tmp_path / "rc_baseline.json"
+    output_path = tmp_path / "rc_signoff.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "release-signoff",
+            "--baseline",
+            str(baseline_path),
+            "--output",
+            str(output_path),
+            "--sonar-status",
+            "unknown",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["frozen_baseline_path"] == str(baseline_path)

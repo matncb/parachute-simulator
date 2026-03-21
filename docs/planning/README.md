@@ -41,6 +41,8 @@
 - [SPRINT_18_SUMMARY.md](SPRINT_18_SUMMARY.md) - branch coverage gate and explicit CLI performance budgets
 - [SPRINT_19_SUMMARY.md](SPRINT_19_SUMMARY.md) - memory budget gate and extreme-envelope numerical stability validation
 - [SPRINT_20_SUMMARY.md](SPRINT_20_SUMMARY.md) - deterministic replay gates and environment fingerprint for reproducibility
+- [SPRINT_21_SUMMARY.md](SPRINT_21_SUMMARY.md) - release candidate consolidated pipeline and final technical sign-off package
+- [RELEASE_CANDIDATE_CHECKLIST.md](RELEASE_CANDIDATE_CHECKLIST.md) - go/no-go checklist for release approvals
 
 ---
 
@@ -67,3 +69,4 @@
 - Sprint 18: completed
 - Sprint 19: completed
 - Sprint 20: implemented (Sonar pending token)
+- Sprint 21: completed

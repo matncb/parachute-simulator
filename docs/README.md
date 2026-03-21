@@ -44,6 +44,8 @@
 - [planning/SPRINT_18_SUMMARY.md](planning/SPRINT_18_SUMMARY.md)
 - [planning/SPRINT_19_SUMMARY.md](planning/SPRINT_19_SUMMARY.md)
 - [planning/SPRINT_20_SUMMARY.md](planning/SPRINT_20_SUMMARY.md)
+- [planning/SPRINT_21_SUMMARY.md](planning/SPRINT_21_SUMMARY.md)
+- [planning/RELEASE_CANDIDATE_CHECKLIST.md](planning/RELEASE_CANDIDATE_CHECKLIST.md)
 - [planning/FUTURE_SPRINTS.md](planning/FUTURE_SPRINTS.md)
 
 ### Physics and Mathematics

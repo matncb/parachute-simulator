@@ -71,3 +71,5 @@ Status: implemented in Sprint 20; pending Sonar scan execution with SONAR_TOKEN.
 - Consolidate all mandatory gates into a single release-candidate pipeline.
 - Freeze validation baselines and document go/no-go checklist.
 - Produce final technical sign-off package (quality, Sonar, physics, performance, reproducibility).
+
+Status: completed in Sprint 21 implementation.

@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-memory-budget docker-numerical-stability-validate docker-determinism-validate docker-environment-fingerprint docker-branch-coverage-gate docker-library-requalify
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-memory-budget docker-numerical-stability-validate docker-determinism-validate docker-environment-fingerprint docker-release-freeze-baseline docker-release-signoff docker-release-candidate docker-branch-coverage-gate docker-library-requalify
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -72,6 +72,14 @@ docker-determinism-validate:
 
 docker-environment-fingerprint:
 	docker compose run --rm sim-core python -m simulator.cli environment-fingerprint
+
+docker-release-freeze-baseline:
+	docker compose run --rm sim-core python -m simulator.cli release-freeze-baseline --output data/release_candidate_validation_baseline.json
+
+docker-release-signoff:
+	docker compose run --rm sim-core python -m simulator.cli release-signoff --baseline data/release_candidate_validation_baseline.json --output data/release_candidate_signoff.json --sonar-status passed
+
+docker-release-candidate: docker-quality docker-sonar-scan docker-release-freeze-baseline docker-release-signoff
 
 docker-branch-coverage-gate:
 	docker compose run --rm sim-core python -m simulator.cli branch-coverage-gate --coverage-xml coverage.xml

@@ -28,6 +28,10 @@ from simulator.quality_gates import (
     run_memory_budget_gate,
     run_numerical_stability_gate,
 )
+from simulator.release_candidate import (
+    freeze_release_candidate_baseline,
+    generate_release_candidate_signoff,
+)
 from simulator.scenario import load_scenario
 from simulator.validation import (
     run_drift_audit,
@@ -68,6 +72,8 @@ def main() -> None:
         "numerical-stability-validate",
         "determinism-validate",
         "environment-fingerprint",
+        "release-freeze-baseline",
+        "release-signoff",
         "branch-coverage-gate",
         "library-requalify",
         "optimize",
@@ -92,6 +98,8 @@ def main() -> None:
             "numerical-stability-validate",
             "determinism-validate",
             "environment-fingerprint",
+            "release-freeze-baseline",
+            "release-signoff",
             "branch-coverage-gate",
             "library-requalify",
             "mesh-generate",
@@ -133,6 +141,16 @@ def main() -> None:
             command_parser.add_argument("--output", required=False)
         if cmd == "branch-coverage-gate":
             command_parser.add_argument("--coverage-xml", default="coverage.xml")
+        if cmd == "release-freeze-baseline":
+            command_parser.add_argument("--output", required=False)
+        if cmd == "release-signoff":
+            command_parser.add_argument("--baseline", required=False)
+            command_parser.add_argument("--output", required=False)
+            command_parser.add_argument(
+                "--sonar-status",
+                choices=["passed", "failed", "unknown"],
+                default="unknown",
+            )
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -201,6 +219,22 @@ def main() -> None:
 
     if args.command == "environment-fingerprint":
         print(_to_json(run_environment_fingerprint_report()))
+        return
+
+    if args.command == "release-freeze-baseline":
+        print(_to_json(freeze_release_candidate_baseline(output_path=args.output)))
+        return
+
+    if args.command == "release-signoff":
+        print(
+            _to_json(
+                generate_release_candidate_signoff(
+                    baseline_path=args.baseline,
+                    output_path=args.output,
+                    sonar_status=args.sonar_status,
+                )
+            )
+        )
         return
 
     if args.command == "branch-coverage-gate":

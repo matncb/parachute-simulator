@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-memory-budget docker-numerical-stability-validate docker-determinism-validate docker-environment-fingerprint docker-release-freeze-baseline docker-release-signoff docker-release-candidate docker-release-candidate-auto docker-branch-coverage-gate docker-library-requalify
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs sonar-bootstrap-local docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark docker-high-fidelity-validate docker-monotonic-validate docker-drift-audit docker-drift-baseline-update docker-performance-budget docker-memory-budget docker-numerical-stability-validate docker-determinism-validate docker-environment-fingerprint docker-release-freeze-baseline docker-release-signoff docker-release-candidate docker-release-candidate-auto docker-branch-coverage-gate docker-library-requalify
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -31,12 +31,19 @@ sonar-down:
 sonar-logs:
 	docker compose logs --tail=80 sonarqube
 
+sonar-bootstrap-local:
+	./scripts/setup_sonar_local.sh
+
 docker-sonar-scan:
-	@if [ -z "$$SONAR_TOKEN" ]; then \
-		echo "ERROR: SONAR_TOKEN is required for docker-sonar-scan"; \
+	@TOKEN="$$SONAR_TOKEN"; \
+	if [ -z "$$TOKEN" ] && [ -f .sonar.env ]; then \
+		TOKEN=$$(grep '^SONAR_TOKEN=' .sonar.env | head -n1 | cut -d '=' -f2-); \
+	fi; \
+	if [ -z "$$TOKEN" ]; then \
+		echo "ERROR: SONAR_TOKEN is required for docker-sonar-scan (env var or .sonar.env)"; \
 		exit 2; \
-	fi
-	docker compose run --rm -e SONAR_TOKEN="$$SONAR_TOKEN" sonar-scanner
+	fi; \
+	docker compose run --rm -e SONAR_TOKEN="$$TOKEN" sonar-scanner
 
 docker-approval: docker-quality docker-sonar-scan
 
@@ -82,8 +89,8 @@ docker-release-signoff:
 docker-release-candidate: docker-quality docker-sonar-scan docker-release-freeze-baseline docker-release-signoff
 
 docker-release-candidate-auto:
-	@if [ -z "$$SONAR_TOKEN" ]; then \
-		echo "ERROR: export SONAR_TOKEN=<token> before running docker-release-candidate-auto"; \
+	@if [ -z "$$SONAR_TOKEN" ] && [ ! -f .sonar.env ]; then \
+		echo "ERROR: configure Sonar token first (run make sonar-bootstrap-local)"; \
 		exit 2; \
 	fi
 	$(MAKE) docker-release-candidate

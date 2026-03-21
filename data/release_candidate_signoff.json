@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-03-21T00:48:13.277619+00:00",
+  "generated_at_utc": "2026-03-21T01:05:23.914849+00:00",
   "frozen_baseline_path": "data/release_candidate_validation_baseline.json",
   "output_path": "data/release_candidate_signoff.json",
   "quality_gate_passed": true,
@@ -179,31 +179,31 @@
     "checks": [
       {
         "command_name": "cd",
-        "duration_s": 2.072099960059859e-05,
+        "duration_s": 1.7222000678884797e-05,
         "threshold_s": 0.1,
         "passed": true
       },
       {
         "command_name": "load",
-        "duration_s": 0.00013923700134910177,
+        "duration_s": 0.00010503699922992382,
         "threshold_s": 0.15,
         "passed": true
       },
       {
         "command_name": "trajectory",
-        "duration_s": 0.00011926499973924365,
+        "duration_s": 0.0001467219990445301,
         "threshold_s": 0.2,
         "passed": true
       },
       {
         "command_name": "campaign",
-        "duration_s": 0.0018124839989468455,
+        "duration_s": 0.002230602000054205,
         "threshold_s": 0.6,
         "passed": true
       },
       {
         "command_name": "high-fidelity-validate",
-        "duration_s": 0.005639517999952659,
+        "duration_s": 0.0055175020006572595,
         "threshold_s": 1.2,
         "passed": true
       }
@@ -232,13 +232,13 @@
       },
       {
         "check_name": "campaign",
-        "peak_memory_mb": 0.035758018493652344,
+        "peak_memory_mb": 0.035694122314453125,
         "threshold_mb": 24.0,
         "passed": true
       },
       {
         "check_name": "high-fidelity-validate",
-        "peak_memory_mb": 0.026488304138183594,
+        "peak_memory_mb": 0.025913238525390625,
         "threshold_mb": 28.0,
         "passed": true
       }
@@ -305,7 +305,7 @@
     "all_passed": true
   },
   "environment_fingerprint": {
-    "generated_at_utc": "2026-03-21T00:48:13.276491+00:00",
+    "generated_at_utc": "2026-03-21T01:05:23.913727+00:00",
     "python_version": "3.11.15",
     "python_executable": "/usr/local/bin/python",
     "python_implementation": "CPython",

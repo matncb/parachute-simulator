@@ -103,6 +103,8 @@ scripts/            automações operacionais
 ## Documentação
 
 - Visão geral: [docs/README.md](docs/README.md)
+- Runbook completo: [docs/RUNBOOK.md](docs/RUNBOOK.md)
+- Auditoria funcional: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
 - Estado e prontidão: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - Checklist de release: [docs/planning/RELEASE_CANDIDATE_CHECKLIST.md](docs/planning/RELEASE_CANDIDATE_CHECKLIST.md)
 - Referência mestre: [MAIN.md](MAIN.md)

@@ -1,0 +1,54 @@
+{
+  "version": "v1",
+  "rocket": {
+    "dry_mass_kg": 12.0,
+    "wet_mass_kg": 14.0,
+    "reference_area_m2": 0.03
+  },
+  "parachute": {
+    "canopy_type": "hemispherical",
+    "diameter_m": 1.6,
+    "vent_ratio": 0.12,
+    "porosity": 0.08,
+    "line_count": 12
+  },
+  "environment": {
+    "altitude_m": 800.0,
+    "temperature_k": 284.0,
+    "air_density_kg_m3": null,
+    "wind_speed_m_s": 4.0,
+    "wind_gust_std_m_s": 1.2
+  },
+  "deployment": {
+    "deploy_velocity_m_s": 28.0,
+    "inflation_time_s": 1.2,
+    "reefing_ratio": 0.2
+  },
+  "line_material": {
+    "material_name": "nylon",
+    "line_stiffness_n_per_m": 18000.0,
+    "line_damping_n_s_per_m": 180.0,
+    "line_allowable_load_n": 1800.0,
+    "load_distribution_skew": 0.25,
+    "deployment_cycles": 1
+  },
+  "mesh": {
+    "obj_path": "data/verification/export_mesh.obj",
+    "vertex_count": 1200,
+    "face_count": 2304,
+    "quality": {
+      "min_triangle_angle_deg": 22.38074317846523,
+      "max_aspect_ratio": 2.620813502669943,
+      "boundary_edges": 96,
+      "non_manifold_edges": 0,
+      "cfd_ready": true,
+      "warnings": []
+    }
+  },
+  "aero_reference": {
+    "cd": 1.3852679999999997,
+    "model_level": "L0",
+    "reynolds_number": 2821513.6298929946,
+    "uncertainty_pct": 20.0
+  }
+}

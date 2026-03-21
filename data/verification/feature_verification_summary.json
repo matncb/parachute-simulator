@@ -1,0 +1,105 @@
+{
+  "all_commands_executed": true,
+  "artifacts": {
+    "run": {
+      "path": "/tmp/run.json",
+      "exists": true
+    },
+    "cd": {
+      "path": "/tmp/cd.json",
+      "exists": true
+    },
+    "load": {
+      "path": "/tmp/load.json",
+      "exists": true
+    },
+    "trajectory": {
+      "path": "/tmp/trajectory.json",
+      "exists": true
+    },
+    "stability": {
+      "path": "/tmp/stability.json",
+      "exists": true
+    },
+    "attitude": {
+      "path": "/tmp/attitude.json",
+      "exists": true
+    },
+    "line_reliability": {
+      "path": "/tmp/line_reliability.json",
+      "exists": true
+    },
+    "campaign": {
+      "path": "data/verification/campaign.json",
+      "exists": true
+    },
+    "native_benchmark": {
+      "path": "/tmp/native_benchmark.json",
+      "exists": true
+    },
+    "native_campaign_benchmark": {
+      "path": "/tmp/native_campaign_benchmark.json",
+      "exists": true
+    },
+    "high_fidelity_validate": {
+      "path": "/tmp/high_fidelity.json",
+      "exists": true
+    },
+    "monotonic_validate": {
+      "path": "/tmp/monotonic.json",
+      "exists": true
+    },
+    "drift_baseline_update": {
+      "path": "/tmp/drift_baseline_update.json",
+      "exists": true
+    },
+    "drift_audit": {
+      "path": "/tmp/drift_audit.json",
+      "exists": true
+    },
+    "performance_budget": {
+      "path": "/tmp/performance_budget.json",
+      "exists": true
+    },
+    "memory_budget": {
+      "path": "/tmp/memory_budget.json",
+      "exists": true
+    },
+    "numerical_stability": {
+      "path": "/tmp/numerical_stability.json",
+      "exists": true
+    },
+    "determinism": {
+      "path": "/tmp/determinism.json",
+      "exists": true
+    },
+    "environment_fingerprint": {
+      "path": "/tmp/environment_fingerprint.json",
+      "exists": true
+    },
+    "release_freeze": {
+      "path": "/tmp/release_freeze.json",
+      "exists": true
+    },
+    "release_signoff_unknown": {
+      "path": "/tmp/release_signoff_unknown.json",
+      "exists": true
+    },
+    "optimize": {
+      "path": "/tmp/optimize.json",
+      "exists": true
+    },
+    "pareto": {
+      "path": "/tmp/pareto.json",
+      "exists": true
+    },
+    "mesh_generate": {
+      "path": "/tmp/mesh_generate.json",
+      "exists": true
+    },
+    "cfd_fsi_export": {
+      "path": "/tmp/cfd_fsi_export.json",
+      "exists": true
+    }
+  }
+}

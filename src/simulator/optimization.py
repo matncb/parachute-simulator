@@ -236,13 +236,70 @@ def _extract_pareto_front(
     return unique_front[:12]
 
 
+def _initialize_population(
+    scenario: SimulationScenario,
+    rng: random.Random,
+    population_size: int,
+) -> list[_Genome]:
+    population: list[_Genome] = [_baseline_genome(scenario)]
+    population.extend(_random_genome(rng) for _ in range(population_size - 1))
+    return population
+
+
+def _append_feasible_reports(
+    evaluated: list[_EvaluatedGenome],
+    candidates: list[CandidateReport],
+    pareto_pool: list[ParetoCandidateReport],
+) -> None:
+    for item in evaluated:
+        if item.candidate_report is not None:
+            candidates.append(item.candidate_report)
+        if item.pareto_report is not None:
+            pareto_pool.append(item.pareto_report)
+
+
+def _breed_next_population(
+    evaluated: list[_EvaluatedGenome],
+    rng: random.Random,
+    population_size: int,
+) -> list[_Genome]:
+    elite_count = max(2, population_size // 6)
+    next_population = [entry.genome for entry in evaluated[:elite_count]]
+
+    while len(next_population) < population_size:
+        parent_a = _tournament_select(evaluated, rng)
+        parent_b = _tournament_select(evaluated, rng)
+        child_a, child_b = _crossover(parent_a, parent_b, rng)
+        next_population.append(_mutate(child_a, rng))
+        if len(next_population) < population_size:
+            next_population.append(_mutate(child_b, rng))
+
+    return next_population
+
+
+def _fallback_collect_feasible(
+    scenario: SimulationScenario,
+    rng: random.Random,
+    candidates: list[CandidateReport],
+    pareto_pool: list[ParetoCandidateReport],
+    fallback_trials: int,
+) -> None:
+    for _ in range(fallback_trials):
+        evaluated_item = _evaluate_genome(scenario, _random_genome(rng))
+        if evaluated_item.candidate_report is not None:
+            candidates.append(evaluated_item.candidate_report)
+        if evaluated_item.pareto_report is not None:
+            pareto_pool.append(evaluated_item.pareto_report)
+        if candidates:
+            return
+
+
 def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
     rng = random.Random(scenario.optimization.seed)
     population_size = max(8, scenario.optimization.population_size)
     generations = max(1, scenario.optimization.generations)
 
-    population: list[_Genome] = [_baseline_genome(scenario)]
-    population.extend(_random_genome(rng) for _ in range(population_size - 1))
+    population = _initialize_population(scenario, rng, population_size)
 
     candidates: list[CandidateReport] = []
     pareto_pool: list[ParetoCandidateReport] = []
@@ -251,35 +308,12 @@ def run_optimization(scenario: SimulationScenario) -> OptimizationReport:
         evaluated = [_evaluate_genome(scenario, genome) for genome in population]
         evaluated.sort(key=lambda item: item.fitness)
 
-        for item in evaluated:
-            if item.candidate_report is not None:
-                candidates.append(item.candidate_report)
-            if item.pareto_report is not None:
-                pareto_pool.append(item.pareto_report)
-
-        elite_count = max(2, population_size // 6)
-        next_population = [entry.genome for entry in evaluated[:elite_count]]
-
-        while len(next_population) < population_size:
-            parent_a = _tournament_select(evaluated, rng)
-            parent_b = _tournament_select(evaluated, rng)
-            child_a, child_b = _crossover(parent_a, parent_b, rng)
-            next_population.append(_mutate(child_a, rng))
-            if len(next_population) < population_size:
-                next_population.append(_mutate(child_b, rng))
-
-        population = next_population
+        _append_feasible_reports(evaluated, candidates, pareto_pool)
+        population = _breed_next_population(evaluated, rng, population_size)
 
     if not candidates:
         fallback_trials = max(64, population_size * generations)
-        for _ in range(fallback_trials):
-            evaluated_item = _evaluate_genome(scenario, _random_genome(rng))
-            if evaluated_item.candidate_report is not None:
-                candidates.append(evaluated_item.candidate_report)
-            if evaluated_item.pareto_report is not None:
-                pareto_pool.append(evaluated_item.pareto_report)
-            if candidates:
-                break
+        _fallback_collect_feasible(scenario, rng, candidates, pareto_pool, fallback_trials)
 
     candidates.sort(key=lambda item: item.objective_score)
     pareto_front = _extract_pareto_front(pareto_pool)

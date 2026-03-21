@@ -16,6 +16,8 @@
 - [EXECUTIVE_OVERVIEW.md](EXECUTIVE_OVERVIEW.md) - Product and engineering overview
 - [planning/EXECUTIVE_SUMMARY.md](planning/EXECUTIVE_SUMMARY.md) - Executive planning summary
 - [PROJECT_STATUS.md](PROJECT_STATUS.md) - estado atual, funcionalidades entregues e prontidão
+- [RUNBOOK.md](RUNBOOK.md) - guia operacional completo (local e Docker)
+- [FEATURE_AUDIT.md](FEATURE_AUDIT.md) - matriz de implementação e evidências de verificação
 
 ### Planning
 

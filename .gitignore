@@ -4,6 +4,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .scannerwork/
+.sonar.env
 .coverage
 coverage.xml
 htmlcov/

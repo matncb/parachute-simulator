@@ -35,6 +35,7 @@
 - [SPRINT_12_SUMMARY.md](SPRINT_12_SUMMARY.md) - accuracy hardening, native-kernel policy, and library verification protocol
 - [SPRINT_13_SUMMARY.md](SPRINT_13_SUMMARY.md) - native C++ opening-load kernel harness and equivalence benchmark
 - [SPRINT_14_SUMMARY.md](SPRINT_14_SUMMARY.md) - mission Monte Carlo campaigns and aggregated mission risk artifacts
+- [SPRINT_15_SUMMARY.md](SPRINT_15_SUMMARY.md) - native C++ campaign kernel rollout with release-blocking equivalence and speedup gates
 
 ---
 
@@ -55,3 +56,4 @@
 - Sprint 12: completed
 - Sprint 13: completed
 - Sprint 14: completed
+- Sprint 15: completed

@@ -1,6 +1,6 @@
 PYTHON=.venv/bin/python
 
-.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark
+.PHONY: install lint type test quality run-baseline docker-quality sonar-up sonar-down sonar-logs docker-sonar-scan docker-approval docker-native-benchmark docker-native-campaign-benchmark
 
 install:
 	$(PYTHON) -m pip install -e .[dev]
@@ -42,3 +42,6 @@ docker-approval: docker-quality docker-sonar-scan
 
 docker-native-benchmark:
 	docker compose run --rm sim-core python -m simulator.cli native-benchmark --samples 48
+
+docker-native-campaign-benchmark:
+	docker compose run --rm sim-core python -m simulator.cli native-campaign-benchmark --samples 50000

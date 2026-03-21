@@ -125,6 +125,23 @@ def test_cli_main_native_benchmark_command(monkeypatch, capsys) -> None:
     assert payload["kernel_name"] == "opening_load_kernel"
 
 
+def test_cli_main_native_campaign_benchmark_command(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "parachute-simulator",
+            "native-campaign-benchmark",
+            "--samples",
+            "12000",
+        ],
+    )
+    cli.main()
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert payload["kernel_name"] == "campaign_propagation_kernel"
+    assert payload["samples"] >= 12000
+
+
 def test_cli_main_campaign_command(monkeypatch, capsys, tmp_path) -> None:
     output_path = tmp_path / "campaign_report.json"
     monkeypatch.setattr(

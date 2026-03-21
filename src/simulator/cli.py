@@ -8,7 +8,7 @@ from typing import Any
 from simulator.campaign import run_mission_campaign
 from simulator.coupling import export_cfd_fsi_exchange
 from simulator.mesh import generate_mesh_report
-from simulator.native_kernel import run_native_kernel_benchmark
+from simulator.native_kernel import run_native_campaign_benchmark, run_native_kernel_benchmark
 from simulator.optimization import run_optimization
 from simulator.physics import (
     analyze_stability,
@@ -43,6 +43,7 @@ def main() -> None:
         "line-reliability",
         "campaign",
         "native-benchmark",
+        "native-campaign-benchmark",
         "optimize",
         "pareto",
         "cd-benchmark",
@@ -55,6 +56,7 @@ def main() -> None:
             "cd-benchmark",
             "load-benchmark",
             "native-benchmark",
+            "native-campaign-benchmark",
             "mesh-generate",
             "cfd-fsi-export",
         }:
@@ -82,6 +84,8 @@ def main() -> None:
             )
         if cmd == "native-benchmark":
             command_parser.add_argument("--samples", type=int, default=24)
+        if cmd == "native-campaign-benchmark":
+            command_parser.add_argument("--samples", type=int, default=20000)
         if cmd == "campaign":
             command_parser.add_argument("--seeds", type=int, default=16)
             command_parser.add_argument("--output", required=False)
@@ -106,6 +110,10 @@ def main() -> None:
 
     if args.command == "native-benchmark":
         print(_to_json(run_native_kernel_benchmark(samples=args.samples)))
+        return
+
+    if args.command == "native-campaign-benchmark":
+        print(_to_json(run_native_campaign_benchmark(samples=args.samples)))
         return
 
     if args.command == "mesh-generate":

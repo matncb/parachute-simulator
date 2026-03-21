@@ -24,6 +24,8 @@ Status: completed in Sprint 14 implementation.
 - Add Python/C++ equivalence tests with release-blocking 1% relative error budget.
 - Enforce runtime speedup threshold on representative workloads.
 
+Status: completed in Sprint 15 implementation.
+
 ## Sprint 16 — High-Fidelity Validation Expansion
 
 - Expand validation corpus with additional wind-tunnel/CFD-derived references.

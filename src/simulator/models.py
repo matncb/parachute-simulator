@@ -190,7 +190,9 @@ class NativeKernelBenchmarkReport(BaseModel):
     rmse_n: float
     max_relative_error_pct: float
     speedup_ratio: float
+    speedup_target_ratio: float
     meets_accuracy_target: bool
+    meets_speedup_target: bool
     accuracy_target_relative_error_pct: float
     warnings: list[str]
 

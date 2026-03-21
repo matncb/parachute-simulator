@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.scannerwork/
 .coverage
 coverage.xml
 htmlcov/
@@ -11,5 +12,6 @@ htmlcov/
 *.pyd
 *.egg-info/
 .build/
+build/
 dist/
 .DS_Store

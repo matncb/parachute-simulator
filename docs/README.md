@@ -1,8 +1,8 @@
 # Documentation - Parachute Recovery Simulator
 
-**Version**: 1.0
+**Version**: 2.0
 **Date**: March 20, 2026
-**Status**: Planning complete for implementation kickoff
+**Status**: Implementação ativa concluída até Sprint 21
 
 ---
 
@@ -12,8 +12,10 @@
 
 - [../MAIN.md](../MAIN.md) - Master technical reference
 - [../DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md) - Execution workflow
+- [../README.md](../README.md) - instalação, uso e comandos principais
 - [EXECUTIVE_OVERVIEW.md](EXECUTIVE_OVERVIEW.md) - Product and engineering overview
 - [planning/EXECUTIVE_SUMMARY.md](planning/EXECUTIVE_SUMMARY.md) - Executive planning summary
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) - estado atual, funcionalidades entregues e prontidão
 
 ### Planning
 
@@ -78,3 +80,10 @@
 - Standards files define coding, testing, CI/CD, and reproducibility requirements.
 
 No implementation is accepted without corresponding updates in all applicable tracks.
+
+## Suggested Reading Order
+
+1. [../README.md](../README.md)
+2. [PROJECT_STATUS.md](PROJECT_STATUS.md)
+3. [planning/RELEASE_CANDIDATE_CHECKLIST.md](planning/RELEASE_CANDIDATE_CHECKLIST.md)
+4. [physics/README.md](physics/README.md)

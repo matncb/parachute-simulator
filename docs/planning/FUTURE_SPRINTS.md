@@ -1,6 +1,6 @@
 # Future Sprints Roadmap
 
-**Status**: planned backlog after Sprint 9
+**Status**: roadmap baseline (Sprint 14-21 delivered)
 **Last updated**: March 20, 2026
 
 ## Sprint 12 — CFD/FSI Loopback Calibration

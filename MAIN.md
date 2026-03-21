@@ -2,7 +2,7 @@
 
 **Version**: 1.0
 **Last Updated**: March 20, 2026
-**Status**: Planning baseline approved for implementation start
+**Status**: Implementação ativa consolidada até Sprint 21 (release candidate pipeline disponível)
 
 ---
 

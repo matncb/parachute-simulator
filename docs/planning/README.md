@@ -68,5 +68,5 @@
 - Sprint 17: completed
 - Sprint 18: completed
 - Sprint 19: completed
-- Sprint 20: implemented (Sonar pending token)
+- Sprint 20: completed
 - Sprint 21: completed

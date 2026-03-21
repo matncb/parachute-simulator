@@ -1,93 +1,113 @@
-# Parachute Recovery Simulator - Planning v1.0 (LLM-First, Physics-First)
+# Parachute Recovery Simulator
 
-**Status**: ✅ Planning Baseline Complete (Ready for Sprint 0)
-**Date**: March 20, 2026
-**Branch Focus**: physically rigorous recovery-system simulator (LASC-oriented)
-**Development Model**: 100% LLM-assisted development + mandatory reproducibility in Docker
+Simulador físico para sistemas de recuperação por paraquedas, com foco em:
 
----
+1. estimativa de `Cd` (multi-fidelidade),
+2. cargas de abertura e confiabilidade de linhas,
+3. trajetória/deriva sob incerteza,
+4. otimização de configuração com restrições,
+5. pipeline de validação e release candidate com gates obrigatórios.
 
-## Project Goal
+## Status do projeto
 
-Build a **physically rigorous and verifiable simulator** for rocket parachute recovery systems, prioritizing:
+- Implementação concluída até Sprint 21.
+- Pipeline consolidado de release candidate implementado.
+- Qualidade Docker validada (`ruff`, `mypy`, `pytest`, cobertura).
+- Sonar é gate obrigatório e depende de `SONAR_TOKEN` no ambiente para execução local.
 
-1. **Drag coefficient modeling (`Cd`)** for arbitrary parachute geometries (**highest priority**)
-2. **Line loads / impact force on cords** (opening shock + transient loads)
-3. Terminal velocity and trajectory under atmosphere/wind uncertainty
-4. Stability analysis (spill hole and geometric/mass asymmetry effects)
+## Instalação
 
-This branch is planning-first and replaces older non-rigorous modeling attempts.
+### Opção A: execução local (Python 3.11+)
 
----
-
-## Core Deliverables
-
-- Deterministic and uncertainty-aware physics engine
-- Multi-fidelity aerodynamic pipeline (empirical → reduced-order → CFD/FSI)
-- 3D parachute mesh generator for common families + import pipeline for arbitrary CAD/mesh
-- Trajectory and descent simulator with atmospheric profiles and wind shear
-- Structural load estimation on lines/risers (time-domain)
-- Design optimization module (genetic algorithm + constraints)
-- Strict V&V framework with literature and Knacke traceability
-- Terminal-first workflow (UI optional, low priority)
-
----
-
-## Read First
-
-1. [MAIN.md](MAIN.md) - Master planning reference
-2. [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md) - How to execute the plan with LLM agents
-3. [docs/planning/EXECUTIVE_SUMMARY.md](docs/planning/EXECUTIVE_SUMMARY.md) - Executive technical summary
-4. [docs/physics/README.md](docs/physics/README.md) - Math and physics derivations index
-
----
-
-## Documentation Structure
-
-```text
-parachute-simulator/
-├── MAIN.md
-├── README.md
-├── DEVELOPMENT_WORKFLOW.md
-└── docs/
-    ├── README.md
-    ├── EXECUTIVE_OVERVIEW.md
-    ├── planning/
-    │   ├── EXECUTIVE_SUMMARY.md
-    │   ├── 01-literature-review.md
-    │   ├── 02-prd.md
-    │   ├── 03-architecture-and-stack.md
-    │   ├── 04-physics-modeling-strategy.md
-    │   ├── 05-mesh-and-geometry-strategy.md
-    │   ├── 06-optimization-strategy.md
-    │   └── 07-vnv-and-error-budget.md
-    ├── physics/
-    │   ├── README.md
-    │   ├── 01-governing-equations.md
-    │   ├── 02-atmosphere-and-wind-models.md
-    │   ├── 03-parachute-aerodynamics.md
-    │   ├── 04-fluid-structure-and-lines.md
-    │   ├── 05-trajectory-and-numerics.md
-    │   └── 06-uncertainty-and-error-estimation.md
-    └── standards/
-        ├── CODING_STANDARDS.md
-        ├── DOCKER.md
-        ├── TESTING_PROTOCOL.md
-        ├── E2E_TESTING_GUIDE.md
-        ├── SONARQUBE_SETUP.md
-        └── LLM_AGENTS_GUIDE.md
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[dev]
 ```
 
----
+### Opção B: execução via Docker (recomendada)
 
-## Technical Positioning
+```bash
+docker compose build
+```
 
-- **Primary empirical reference**: Knacke, *Parachute Recovery Systems Design Manual (DTIC)*
-- **Primary simulation philosophy**: multi-fidelity and validation-driven
-- **Primary risk control**: never output high-confidence numbers without uncertainty bounds and model validity range
+## Uso rápido (CLI)
 
----
+Exemplo base:
 
-## Immediate Next Step
+```bash
+python -m simulator.cli run --scenario scenarios/baseline.yaml
+```
 
-Use [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md) Sprint 0 checklist to initialize toolchain, Docker stack, and V&V gates before implementing any solver code.
+Comandos principais:
+
+- `cd`, `load`, `trajectory`, `stability`, `attitude`
+- `campaign`, `optimize`, `pareto`
+- `native-benchmark`, `native-campaign-benchmark`
+- `high-fidelity-validate`, `monotonic-validate`, `drift-audit`
+- `performance-budget`, `memory-budget`, `numerical-stability-validate`
+- `determinism-validate`, `environment-fingerprint`
+- `release-freeze-baseline`, `release-signoff`
+
+## Make targets úteis
+
+```bash
+make docker-quality
+make docker-release-freeze-baseline
+make docker-release-signoff
+```
+
+Pipeline consolidado RC:
+
+```bash
+SONAR_TOKEN=<token> make docker-release-candidate-auto
+```
+
+Ou com script:
+
+```bash
+SONAR_TOKEN=<token> ./scripts/run_release_candidate.sh
+```
+
+## Como o projeto funciona
+
+- `src/simulator/physics.py`: modelos físicos (`Cd`, abertura, trajetória, estabilidade).
+- `src/simulator/campaign.py`: campanha Monte Carlo de missão.
+- `src/simulator/native_kernel.py`: kernels C++ para hotspots com benchmark/equivalência.
+- `src/simulator/optimization.py`: otimização multiobjetivo com Pareto.
+- `src/simulator/quality_gates.py`: gates de cobertura, performance, memória, estabilidade numérica, determinismo e fingerprint.
+- `src/simulator/release_candidate.py`: consolidação de sign-off técnico de release.
+
+## Otimização
+
+O módulo de otimização usa algoritmo genético com:
+
+- população e gerações parametrizadas em cenário,
+- seleção por torneio,
+- crossover,
+- mutação,
+- filtros de factibilidade e frente de Pareto não-dominada.
+
+## Estrutura do repositório
+
+```text
+src/simulator/      código-fonte principal
+tests/              testes unitários/físicos/e2e/regressão
+scenarios/          cenários YAML
+data/               benchmarks e artefatos de baseline/signoff
+native/             kernels C++
+docs/               documentação técnica
+scripts/            automações operacionais
+```
+
+## Documentação
+
+- Visão geral: [docs/README.md](docs/README.md)
+- Estado e prontidão: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+- Checklist de release: [docs/planning/RELEASE_CANDIDATE_CHECKLIST.md](docs/planning/RELEASE_CANDIDATE_CHECKLIST.md)
+- Referência mestre: [MAIN.md](MAIN.md)
+
+## Limitações e pré-requisitos de release
+
+- O Sonar não roda sem `SONAR_TOKEN`.
+- Sem esse token, você ainda consegue validar localmente toda a parte técnica não-Sonar via `make docker-quality` e comandos de sign-off.

@@ -1,5 +1,19 @@
 # Full Operational Runbook (Docker-First)
 
+## Mode separation (important)
+
+### Use Mode (official)
+
+- Docker-only
+- This is the path for production-like execution and approval
+
+### Development Mode (optional)
+
+- Local Python commands for code iteration/debugging
+- Not the official release approval path
+
+For hands-on command examples, see [USER_GUIDE.md](USER_GUIDE.md).
+
 ## 1) Purpose
 
 This runbook describes the full operational path for the project with Docker as the primary runtime:

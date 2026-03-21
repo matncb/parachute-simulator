@@ -8,11 +8,18 @@ Physics-oriented parachute recovery simulator with:
 4. constrained optimization with Pareto output,
 5. release-candidate approval gates (quality, Sonar, physics, performance, reproducibility).
 
-## Execution policy
+## Execution policy (clear separation)
 
-This repository is **Docker-first** by design. All official approval flows are expected to run in Docker.
+### Use Mode (official)
 
-Local Python execution is supported only for development/debug convenience.
+- Docker-only
+- Required for operational runs and release decisions
+
+### Development Mode (optional)
+
+- Local Python tooling
+- Allowed only for coding/debugging
+- Not the official approval path
 
 ## Current status
 
@@ -34,6 +41,10 @@ This runs the full approval path:
 2. Sonar scan + quality gate,
 3. release baseline freeze,
 4. consolidated release sign-off package.
+
+For detailed practical usage examples, see:
+
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 
 ## Core Docker commands
 
@@ -85,6 +96,7 @@ scripts/            operational automation scripts
 ## Documentation index
 
 - Overview: [docs/README.md](docs/README.md)
+- Detailed usage guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 - Full runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
 - Feature audit: [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md)
 - Project status/readiness: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)

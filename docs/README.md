@@ -2,7 +2,7 @@
 
 **Version**: 2.0
 **Date**: March 20, 2026
-**Status**: Implementação ativa concluída até Sprint 21
+**Status**: Active implementation delivered through Sprint 21
 
 ---
 
@@ -12,12 +12,13 @@
 
 - [../MAIN.md](../MAIN.md) - Master technical reference
 - [../DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md) - Execution workflow
-- [../README.md](../README.md) - instalação, uso e comandos principais
+- [../README.md](../README.md) - installation, operation modes, and main commands
 - [EXECUTIVE_OVERVIEW.md](EXECUTIVE_OVERVIEW.md) - Product and engineering overview
 - [planning/EXECUTIVE_SUMMARY.md](planning/EXECUTIVE_SUMMARY.md) - Executive planning summary
-- [PROJECT_STATUS.md](PROJECT_STATUS.md) - estado atual, funcionalidades entregues e prontidão
-- [RUNBOOK.md](RUNBOOK.md) - guia operacional completo (local e Docker)
-- [FEATURE_AUDIT.md](FEATURE_AUDIT.md) - matriz de implementação e evidências de verificação
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) - current status, delivered features, and readiness
+- [RUNBOOK.md](RUNBOOK.md) - complete operational runbook (Docker-first)
+- [USER_GUIDE.md](USER_GUIDE.md) - practical step-by-step usage examples
+- [FEATURE_AUDIT.md](FEATURE_AUDIT.md) - implementation matrix and verification evidence
 - [references/knacke.pdf](references/knacke.pdf) - primary reference document
 - [../data/README.md](../data/README.md) - benchmark and artifact provenance
 

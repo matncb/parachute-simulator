@@ -41,3 +41,11 @@ Status: completed in Sprint 16 implementation.
 - Add CLI + Docker workflow to update baseline and execute drift checks in approval flow.
 
 Status: completed in Sprint 17 implementation.
+
+## Sprint 18 — Branch Coverage + CLI Performance Budgets
+
+- Enforce branch-coverage gate for critical modules.
+- Add explicit runtime budgets for core CLI command paths.
+- Add Docker workflow to run both gates as release checks.
+
+Status: completed in Sprint 18 implementation.

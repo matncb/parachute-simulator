@@ -20,6 +20,7 @@ from simulator.physics import (
     simulate_trajectory,
 )
 from simulator.pipeline import run_pipeline
+from simulator.quality_gates import run_branch_coverage_gate, run_cli_performance_budget
 from simulator.scenario import load_scenario
 from simulator.validation import (
     run_drift_audit,
@@ -55,6 +56,8 @@ def main() -> None:
         "monotonic-validate",
         "drift-audit",
         "drift-baseline-update",
+        "performance-budget",
+        "branch-coverage-gate",
         "library-requalify",
         "optimize",
         "pareto",
@@ -73,6 +76,8 @@ def main() -> None:
             "monotonic-validate",
             "drift-audit",
             "drift-baseline-update",
+            "performance-budget",
+            "branch-coverage-gate",
             "library-requalify",
             "mesh-generate",
             "cfd-fsi-export",
@@ -111,6 +116,8 @@ def main() -> None:
             command_parser.add_argument("--threshold-pct", type=float, default=8.0)
         if cmd == "drift-baseline-update":
             command_parser.add_argument("--output", required=False)
+        if cmd == "branch-coverage-gate":
+            command_parser.add_argument("--coverage-xml", default="coverage.xml")
 
     args = parser.parse_args()
     if args.command == "cd-benchmark":
@@ -159,6 +166,14 @@ def main() -> None:
 
     if args.command == "drift-baseline-update":
         print(_to_json(write_validation_baseline(output_path=args.output)))
+        return
+
+    if args.command == "performance-budget":
+        print(_to_json(run_cli_performance_budget()))
+        return
+
+    if args.command == "branch-coverage-gate":
+        print(_to_json(run_branch_coverage_gate(coverage_xml_path=args.coverage_xml)))
         return
 
     if args.command == "library-requalify":

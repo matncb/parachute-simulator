@@ -38,6 +38,7 @@
 - [SPRINT_15_SUMMARY.md](SPRINT_15_SUMMARY.md) - native C++ campaign kernel rollout with release-blocking equivalence and speedup gates
 - [SPRINT_16_SUMMARY.md](SPRINT_16_SUMMARY.md) - high-fidelity validation expansion and periodic library requalification workflow
 - [SPRINT_17_SUMMARY.md](SPRINT_17_SUMMARY.md) - monotonic physics hardening and baseline drift audit gates
+- [SPRINT_18_SUMMARY.md](SPRINT_18_SUMMARY.md) - branch coverage gate and explicit CLI performance budgets
 
 ---
 
@@ -61,3 +62,4 @@
 - Sprint 15: completed
 - Sprint 16: completed
 - Sprint 17: completed
+- Sprint 18: completed

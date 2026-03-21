@@ -278,6 +278,32 @@ class ValidationBaselineReport(BaseModel):
     metrics: dict[str, float]
 
 
+class CommandBudgetReport(BaseModel):
+    command_name: str
+    duration_s: float
+    threshold_s: float
+    passed: bool
+
+
+class CliPerformanceBudgetReport(BaseModel):
+    checks: list[CommandBudgetReport]
+    all_passed: bool
+
+
+class BranchCoverageItemReport(BaseModel):
+    file_path: str
+    branch_coverage_pct: float
+    threshold_pct: float
+    passed: bool
+
+
+class BranchCoverageGateReport(BaseModel):
+    coverage_xml_path: str
+    checks: list[BranchCoverageItemReport]
+    all_passed: bool
+    warnings: list[str]
+
+
 class PipelineReport(BaseModel):
     cd: CdReport
     loads: LoadReport

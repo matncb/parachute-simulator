@@ -89,3 +89,19 @@ def test_cli_drift_audit_command(tmp_path) -> None:
     )
     payload = json.loads(process.stdout)
     assert payload["all_passed"] is True
+
+
+def test_cli_performance_budget_command() -> None:
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "simulator.cli",
+            "performance-budget",
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    payload = json.loads(process.stdout)
+    assert isinstance(payload["checks"], list)

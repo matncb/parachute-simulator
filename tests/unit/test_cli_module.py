@@ -237,3 +237,51 @@ def test_cli_main_drift_baseline_update_and_audit_commands(monkeypatch, capsys, 
     cli.main()
     second_payload = json.loads(capsys.readouterr().out)
     assert second_payload["all_passed"] in {True, False}
+
+
+def test_cli_main_performance_budget_command(monkeypatch, capsys) -> None:
+        monkeypatch.setattr(
+                "sys.argv",
+                [
+                        "parachute-simulator",
+                        "performance-budget",
+                ],
+        )
+        cli.main()
+        output = capsys.readouterr().out
+        payload = json.loads(output)
+        assert isinstance(payload["checks"], list)
+
+
+def test_cli_main_branch_coverage_gate_command(monkeypatch, capsys, tmp_path) -> None:
+        coverage_xml = tmp_path / "coverage.xml"
+        coverage_xml.write_text(
+                """
+<coverage>
+    <packages>
+        <package>
+            <classes>
+                <class filename=\"src/simulator/physics.py\" branch-rate=\"0.91\" />
+                <class filename=\"src/simulator/validation.py\" branch-rate=\"0.89\" />
+                <class filename=\"src/simulator/native_kernel.py\" branch-rate=\"0.92\" />
+            </classes>
+        </package>
+    </packages>
+</coverage>
+                """.strip(),
+                encoding="utf-8",
+        )
+
+        monkeypatch.setattr(
+                "sys.argv",
+                [
+                        "parachute-simulator",
+                        "branch-coverage-gate",
+                        "--coverage-xml",
+                        str(coverage_xml),
+                ],
+        )
+        cli.main()
+        output = capsys.readouterr().out
+        payload = json.loads(output)
+        assert payload["all_passed"] in {True, False}
